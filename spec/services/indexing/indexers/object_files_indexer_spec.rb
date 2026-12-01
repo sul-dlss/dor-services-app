@@ -269,6 +269,40 @@ RSpec.describe Indexing::Indexers::ObjectFilesIndexer do
       end
     end
 
+    context 'when several files have the same role' do
+      let(:structural) do
+        { contains: [file_set('0001', 'transcription'), file_set('0002', 'caption'),
+                     file_set('0003', 'transcription')] }
+      end
+
+      def file_set(number, use)
+        {
+          type: Cocina::Models::FileSetType.file,
+          externalIdentifier: number,
+          label: number,
+          version: 1,
+          structural: {
+            contains: [
+              {
+                type: Cocina::Models::ObjectType.file,
+                externalIdentifier: "druid:cs178jh7817/#{number}.txt",
+                label: "#{number}.txt",
+                filename: "#{number}.txt",
+                version: 1,
+                use:,
+                access: { view: 'world', download: 'world' },
+                administrative: { publish: true, sdrPreserve: true, shelve: true }
+              }
+            ]
+          }
+        }
+      end
+
+      it 'indexes each role once' do
+        expect(doc['content_file_roles_ssimdv']).to eq(%w[transcription caption])
+      end
+    end
+
     context 'when the object contains no file_sets' do
       let(:structural) { {} }
 
