@@ -18,7 +18,6 @@ RSpec.describe 'Get the object' do
           {
             externalIdentifier: druid,
             type: Cocina::Models::ObjectType.object,
-            label: 'foo',
             version: 1,
             access: {
               view: 'world',
@@ -53,7 +52,6 @@ RSpec.describe 'Get the object' do
       before do
         object.head_version.update(
           content_type: Cocina::Models::ObjectType.object,
-          label: 'foo',
           version: 1,
           access: {
             view: 'world',
@@ -122,6 +120,33 @@ RSpec.describe 'Get the object' do
       end
     end
 
+    context 'when without structural contains is requested' do
+      before do
+        object.head_version.update(
+          structural: {
+            contains: [
+              {
+                type: Cocina::Models::FileSetType.file,
+                externalIdentifier: "#{druid.delete_prefix('druid:')}_1",
+                label: 'Page 1',
+                version: 1,
+                structural: { contains: [] }
+              }
+            ],
+            isMemberOf: ['druid:xx888xx7777']
+          }
+        )
+      end
+
+      it 'returns the object without file sets' do
+        get "/v1/objects/#{druid}?without_structural_contains=true",
+            headers: { 'Authorization' => "Bearer #{jwt}" }
+        expect(response).to have_http_status(:ok)
+        expect(response.headers['ETag']).to match(%r{W/".+"})
+        expect(response_model[:structural]).to eq(contains: [], hasMemberOrders: [], isMemberOf: ['druid:xx888xx7777'])
+      end
+    end
+
     context 'when the object has not changed and If-None-Match provided' do
       it 'returns not modified' do
         get "/v1/objects/#{druid}",
@@ -147,6 +172,52 @@ RSpec.describe 'Get the object' do
               'If-None-Match' => 'wrong etag'
             }
         expect(response).to have_http_status(:ok)
+      end
+    end
+
+    context 'when the object has invalid cocina' do
+      before do
+        object.head_version.tap do |version|
+          version.administrative['releaseTags'] = [{ who: 'mjgiarlo', to: 'Searchworks', release: true }]
+          version.save!
+        end
+      end
+
+      it 'returns an invalid cocina error' do
+        get "/v1/objects/#{druid}",
+            headers: { 'Authorization' => "Bearer #{jwt}" }
+        expect(response).to have_http_status(:internal_server_error)
+        expect(response.media_type).to eq('application/vnd.api+json')
+        expect(response.parsed_body['errors'].first).to include('status' => '500', 'title' => 'Invalid cocina',
+                                                                'detail' => be_present)
+      end
+    end
+
+    context 'when a HEAD request' do
+      before { allow(CocinaObjectStore).to receive(:find).and_call_original }
+
+      it 'returns the same headers as a GET without loading the object' do
+        get "/v1/objects/#{druid}", headers: { 'Authorization' => "Bearer #{jwt}" }
+        get_headers = response.headers.slice('ETag', 'Last-Modified', 'X-Created-At')
+
+        head "/v1/objects/#{druid}", headers: { 'Authorization' => "Bearer #{jwt}" }
+        expect(response).to have_http_status(:ok)
+        expect(response.body).to be_empty
+        expect(response.headers.slice('ETag', 'Last-Modified', 'X-Created-At')).to eq(get_headers)
+        expect(CocinaObjectStore).to have_received(:find).once # Only for the GET.
+      end
+
+      it 'returns not modified when the object has not changed' do
+        head "/v1/objects/#{druid}", headers: { 'Authorization' => "Bearer #{jwt}" }
+
+        head "/v1/objects/#{druid}",
+             headers: { 'Authorization' => "Bearer #{jwt}", 'If-None-Match' => response.headers['ETag'] }
+        expect(response).to have_http_status(:not_modified)
+      end
+
+      it 'returns not found when the object does not exist' do
+        head '/v1/objects/druid:bc123df4567', headers: { 'Authorization' => "Bearer #{jwt}" }
+        expect(response).to have_http_status(:not_found)
       end
     end
   end
@@ -209,7 +280,6 @@ RSpec.describe 'Get the object' do
         json = response.parsed_body
 
         expect(json['type']).to eq Cocina::Models::ObjectType.admin_policy
-        expect(json['label']).to eq 'Test Admin Policy'
         expect(json['version']).to eq 1
         expect(json['administrative']['registrationWorkflow']).to eq %w[registrationWF goobiWF]
         expect(json['administrative']['disseminationWorkflow']).to eq 'wasCrawlPreassemblyWF'

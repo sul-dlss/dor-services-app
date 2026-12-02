@@ -139,6 +139,14 @@ RSpec.describe RefreshDescriptionFromCatalog do
       end
     end
 
+    context 'when one folio link is set to refresh and others are not' do
+      it 'gets the data from Folio for the refreshable link and returns success' do
+        expect(refresh.success?).to be(true)
+        expect(Catalog::MarcService).to have_received(:new).with(folio_instance_hrid: 'a123',
+                                                                 create_marc_if_missing: false)
+      end
+    end
+
     context 'when refreshing with a valid catalog link' do
       let(:identification) do
         {
@@ -205,6 +213,33 @@ RSpec.describe RefreshDescriptionFromCatalog do
 
     context 'when admin policy' do
       let(:cocina_object) { build(:admin_policy) }
+
+      it 'returns failure' do
+        expect(refresh.failure?).to be(true)
+      end
+    end
+
+    context 'when no fields mapped from MARC' do
+      let(:marc) do
+        { fields: [] }.with_indifferent_access
+      end
+
+      it 'returns failure' do
+        expect(refresh.failure?).to be(true)
+      end
+    end
+
+    context 'when marc has fields but none of them map to a title' do
+      let(:marc) do
+        { fields: [
+          { '100': {
+            ind1: '1',
+            subfields: [
+              { a: 'Sayers, Dorothy L.' }
+            ]
+          } }
+        ] }.with_indifferent_access
+      end
 
       it 'returns failure' do
         expect(refresh.failure?).to be(true)

@@ -50,6 +50,22 @@ paths:
       responses:
         "200":
           description: The status of the service
+  "/v1/event_types":
+    get:
+      tags:
+        - events
+      summary: Return a list of the valid event types
+      description: ""
+      operationId: "event_types#index"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: string
   "/v1/background_job_results/{id}":
     get:
       tags:
@@ -537,6 +553,12 @@ paths:
           required: true
           schema:
             $ref: "https://raw.githubusercontent.com/sul-dlss/cocina-models/refs/tags/v0.113.0/schema.json#/$defs/Druid"
+        - name: user_name
+          in: query
+          description: The sunetid of the person requesting the refresh
+          required: false
+          schema:
+            type: string
   "/v1/objects/{object_id}/release_tags":
     get:
       tags:
@@ -742,6 +764,12 @@ paths:
                 type: array
                 items:
                   $ref: "#/components/schemas/ObjectEvent"
+        "400":
+          description: Invalid from or to
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
       parameters:
         - name: object_id
           in: path
@@ -757,6 +785,20 @@ paths:
             type: array
             items:
               type: string
+        - name: from
+          in: query
+          description: Only return events created at or after this time (inclusive). An ISO 8601 date or date-time; UTC if no offset is given.
+          required: false
+          schema:
+            type: string
+            example: "2026-10-01T12:00:00-07:00"
+        - name: to
+          in: query
+          description: Only return events created before this time (exclusive). An ISO 8601 date or date-time; UTC if no offset is given.
+          required: false
+          schema:
+            type: string
+            example: "2026-10-02"
     post:
       tags:
         - events
@@ -766,6 +808,12 @@ paths:
       responses:
         "201":
           description: Created
+        "400":
+          description: The event is invalid, e.g., the event type is unknown
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
       parameters:
         - name: object_id
           in: path
@@ -815,6 +863,58 @@ paths:
           description: Current version is not open
         "404":
           description: Object not found
+      parameters:
+        - name: object_id
+          in: path
+          description: ID of object
+          required: true
+          schema:
+            $ref: "https://raw.githubusercontent.com/sul-dlss/cocina-models/refs/tags/v0.113.0/schema.json#/$defs/Druid"
+    patch:
+      tags:
+        - versions
+      summary: Update the description of the currently open version for this object
+      description: ""
+      operationId: "versions#update_current"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - description
+              properties:
+                description:
+                  type: string
+                  minLength: 1
+                  description: the new description of the version change
+                  example: "Updating the title"
+                user_name:
+                  type: string
+                  description: the username of the person updating the version description
+                  example: "some_sunetid"
+      responses:
+        "204":
+          description: Updated
+        "400":
+          description: Bad request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: Object not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "409":
+          description: Current version is not open
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
       parameters:
         - name: object_id
           in: path
@@ -1000,8 +1100,9 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "https://raw.githubusercontent.com/sul-dlss/cocina-models/refs/tags/v0.113.0/schema.json#/$defs/DRO"
-                $ref: "https://raw.githubusercontent.com/sul-dlss/cocina-models/refs/tags/v0.113.0/schema.json#/$defs/DROWithMetadata"
+                oneOf:
+                  - $ref: "https://raw.githubusercontent.com/sul-dlss/cocina-models/refs/tags/v0.113.0/schema.json#/$defs/DRO"
+                  - $ref: "https://raw.githubusercontent.com/sul-dlss/cocina-models/refs/tags/v0.113.0/schema.json#/$defs/DROWithMetadata"
         "400":
           description: The version exists but there is no record of the cocina data.
           content:
@@ -1141,8 +1242,9 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "https://raw.githubusercontent.com/sul-dlss/cocina-models/refs/tags/v0.113.0/schema.json#/$defs/DRO"
-                $ref: "https://raw.githubusercontent.com/sul-dlss/cocina-models/refs/tags/v0.113.0/schema.json#/$defs/DROWithMetadata"
+                oneOf:
+                  - $ref: "https://raw.githubusercontent.com/sul-dlss/cocina-models/refs/tags/v0.113.0/schema.json#/$defs/DRO"
+                  - $ref: "https://raw.githubusercontent.com/sul-dlss/cocina-models/refs/tags/v0.113.0/schema.json#/$defs/DROWithMetadata"
         "404":
           description: Not found
           content:
@@ -1169,50 +1271,6 @@ paths:
           schema:
             type: integer
     patch:
-      tags:
-        - versions
-      summary: Update a user version for this object
-      operationId: "user_versions#update"
-      responses:
-        "200":
-          description: Updated
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/UserVersion"
-        "422":
-          description: Unprocessable content
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/ErrorResponse"
-      parameters:
-        - name: object_id
-          in: path
-          description: ID of object
-          required: true
-          schema:
-            $ref: "https://raw.githubusercontent.com/sul-dlss/cocina-models/refs/tags/v0.113.0/schema.json#/$defs/Druid"
-        - name: id
-          in: path
-          description: ID of the user version
-          required: true
-          schema:
-            type: integer
-      requestBody:
-        description: user version to update
-        content:
-          application/json:
-            schema:
-              type: object
-              properties:
-                version:
-                  description: the number of the object version
-                  type: integer
-                withdrawn:
-                  description: whether the version is withdrawn
-                  type: boolean
-    put:
       tags:
         - versions
       summary: Update a user version for this object
@@ -1637,6 +1695,13 @@ paths:
           required: true
           schema:
             $ref: "https://raw.githubusercontent.com/sul-dlss/cocina-models/refs/tags/v0.113.0/schema.json#/$defs/Druid"
+        - name: without_structural_contains
+          in: query
+          description: Omit the file sets (structural.contains) of a DRO, e.g., for objects with many files. The returned object must not be used for an update.
+          required: false
+          schema:
+            type: boolean
+            default: false
     head:
       tags:
         - objects
@@ -1977,6 +2042,9 @@ paths:
                   type: string
                 error_message:
                   type: string
+                version:
+                  # description: The version of the object this workflow step belongs to (defaults to the active version)
+                  type: integer
               required:
                 - status
 components:

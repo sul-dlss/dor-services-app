@@ -113,13 +113,18 @@ RSpec.describe VersionService do
 
       before do
         repository_object.open_version!(description: 'A new version')
-        repository_object.head_version.update!(label: 'New version label')
+        repository_object.head_version.update!(
+          description: {
+            'title' => [{ 'value' => 'New version title' }],
+            'purl' => "https://purl.stanford.edu/#{druid.delete_prefix('druid:')}"
+          }
+        )
         repository_object.close_version!
       end
 
       it 'creates an object version and starts a workflow' do
         expect(open).to be_a(Cocina::Models::DROWithMetadata)
-        expect(open.label).not_to eq 'New version label'
+        expect(open.description.title.first.value).not_to eq 'New version title'
         expect(workflow_state_service).to have_received(:accessioned?)
         expect(workflow_state_service).to have_received(:accessioning?)
         expect(Workflow::Service).to have_received(:create).with(druid:, workflow_name: 'versioningWF', version: '3')
@@ -496,6 +501,7 @@ RSpec.describe VersionService do
         expect(repository_object.reload.last_closed_version).to be_present
 
         expect(Workflow::Service).not_to have_received(:create)
+        expect(Indexer).to have_received(:reindex_later).with(druid:)
       end
     end
 
@@ -531,7 +537,7 @@ RSpec.describe VersionService do
         expect do
           close
         end.to raise_error(VersionService::VersioningError,
-                           "Trying to close version 2 on #{druid} which has active assemblyWF")
+                           "Trying to close version 2 on #{druid} which is assembling")
         expect(workflow_state_service).to have_received(:assembling?)
       end
     end
@@ -740,6 +746,47 @@ RSpec.describe VersionService do
     context 'when the version is discardable' do
       it 'does not raise' do
         expect { ensure_discardable! }.not_to raise_error
+      end
+    end
+  end
+
+  describe '.update_description' do
+    subject(:update_description) do
+      described_class.update_description(druid:, version:, description:, user_name: 'jcoyne')
+    end
+
+    let(:version) { 2 }
+    let(:description) { 'An updated version' }
+
+    context 'when the version is open' do
+      before do
+        # Starts with version 1 being closed.
+        repository_object.open_version!(description: 'A new version')
+      end
+
+      it 'updates the description and creates an event' do
+        update_description
+        expect(repository_object.reload.opened_version.version_description).to eq description
+        expect(EventFactory).to have_received(:create)
+          .with(druid:, event_type: 'version_description_update',
+                data: { who: 'jcoyne', version: '2', description:, previous_description: 'A new version' })
+      end
+
+      context 'when the description is blank' do
+        let(:description) { ' ' }
+
+        it 'raises' do
+          expect { update_description }.to raise_error(ArgumentError)
+        end
+      end
+    end
+
+    context 'when the version is closed' do
+      let(:version) { 1 }
+
+      it 'raises' do
+        expect { update_description }.to raise_error(VersionService::VersioningError)
+        expect(EventFactory).not_to have_received(:create)
       end
     end
   end

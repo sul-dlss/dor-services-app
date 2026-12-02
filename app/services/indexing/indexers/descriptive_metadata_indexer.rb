@@ -17,6 +17,7 @@ module Indexing
         'additional_titles_tenim' => :additional_titles, # for searching; 1 more field type is copyField in
         # solr schema.xml
         'display_title_ss' => :display_title, # for display in Argo
+        'sort_title_ssidv' => :sort_title, # for sorting in Argo b-3
 
         # contributor
         'author_text_nostem_im' => :author_primary, # primary author tokenized but not stemmed
@@ -33,9 +34,10 @@ module Indexing
         'originInfo_publisher_tesim' => :publisher_name,
         'originInfo_place_placeTerm_tesim' => :event_place, # do we want this?
         'publication_year_ssidv' => :pub_year_int,
+        'publication_year_ipsidv' => :pub_year_int, # integer field for range queries and numeric sorting
 
         # SW facets plus a friend facet
-        'sw_format_ssimdv' => :sw_format,
+        'format_ssimdv' => :format,
         'mods_typeOfResource_ssimdv' => :resource_type, # MODS Resource Type facet
         'genre_ssimdv' => :genres,
         'sw_language_names_ssimdv' => :searchworks_language_names,
@@ -62,10 +64,6 @@ module Indexing
 
       delegate :subject_topics_other, :subject_topics, :pub_year_int, :genres, :searchworks_language_names,
                :subject_places, to: :cocina_display_record
-
-      def sw_format
-        Indexers::SearchworksFormatIndexer.value(cocina_display_record: cocina_display_record)
-      end
 
       def subjects
         @subjects ||= Array(cocina.description.subject)
@@ -103,6 +101,18 @@ module Indexing
         cocina_display_record.primary_title.to_s
       end
 
+      # cocina-display only considers a title primary if it is marked primary or is untyped, so
+      # fall back to the first title the way display_title does. Otherwise a record whose only
+      # title is typed (e.g. uniform) would sort last despite having a title to display.
+      def sort_title
+        title = cocina_display_record.primary_title || cocina_display_record.all_titles.first
+        title.sort_title.downcase
+      end
+
+      def format
+        Indexing::Builders::FormatBuilder.build(cocina.description.form)
+      end
+
       def forms
         @forms ||= Array(cocina.description.form)
       end
@@ -121,10 +131,9 @@ module Indexing
       end
 
       def publisher_name
-        publish_events = events.map { |event| event.parallelEvent&.first || event }
-        return if publish_events.blank?
+        return if events.blank?
 
-        Indexing::Builders::PublisherNameBuilder.build(publish_events)
+        Indexing::Builders::PublisherNameBuilder.build(events)
       end
 
       def publication_event
@@ -144,7 +153,7 @@ module Indexing
       end
 
       def cocina_display_record
-        @cocina_display_record ||= CocinaDisplay::CocinaRecord.new(cocina.as_json)
+        @cocina_display_record ||= CocinaDisplayRecordBuilder.build(cocina)
       end
     end
   end

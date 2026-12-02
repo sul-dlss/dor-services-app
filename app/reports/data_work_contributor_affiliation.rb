@@ -13,7 +13,12 @@ class DataWorkContributorAffiliation
       jsonb_path_query(rov.structural, '$.isMemberOf') ->> 0 as collection_druid
     FROM repository_objects AS ro, repository_object_versions AS rov
     WHERE ro.head_version_id = rov.id
-      AND jsonb_path_exists(rov.description, '$.contributor[*].note[*] ? (@.type == "affiliation")');
+      AND (
+        jsonb_path_exists(rov.description, '$.contributor[*].note[*] ? (@.type == "affiliation")')
+        OR jsonb_path_exists(rov.description, '$.event[*].contributor[*].note[*] ? (@.type == "affiliation")')
+        OR jsonb_path_exists(rov.description, '$.relatedResource[*].contributor[*].note[*] ? (@.type == "affiliation")')
+        OR jsonb_path_exists(rov.description, '$.relatedResource[*].event[*].contributor[*].note[*] ? (@.type == "affiliation")')
+      );
   SQL
 
   def self.report
@@ -27,7 +32,10 @@ class DataWorkContributorAffiliation
     sql_result_rows.map do |row|
       druid = row['druid']
       collection_druid = row['collection_druid']
-      collection_title = RepositoryObject.collections.find_by(external_identifier: collection_druid)&.head_version&.label
+      collection_head_version = RepositoryObject.collections.find_by(external_identifier: collection_druid)&.head_version
+      if collection_head_version&.has_cocina?
+        collection_title = CocinaDisplay::CocinaRecord.new(collection_head_version.to_cocina.to_h.with_indifferent_access).display_title
+      end
 
       [
         druid,

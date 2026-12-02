@@ -26,18 +26,19 @@ RSpec.describe 'Show single user version' do
       object.versions.first.tap do |version|
         version.description['title'] =
           [{ 'value' => 'Test DRO', 'parallelValue' => [{ 'value' => 'Аԥышәара DRO' }, { 'value' => 'परीक्षण DRO' }] }]
+        version.description['subject'] = [{ 'value' => 'Maps', 'type' => 'topic' }]
         version.save!
       end
     end
 
     context 'when validate param is set to true (default value)' do
-      it 'raises a Cocina validation error' do
+      it 'indexes the available descriptive metadata' do
         get "/v1/objects/#{object.external_identifier}/user_versions/1/solr?validate=true",
             headers: { 'Authorization' => "Bearer #{jwt}" }
 
         expect(response).to have_http_status(:ok)
         expect(response.parsed_body).to include(id: object.external_identifier)
-        expect(response.parsed_body).to include(display_title_ss: 'Test DRO')
+        expect(response.parsed_body).to include(display_title_ss: 'Test DRO', subject_topic_tesim: ['Maps'])
       end
     end
 
@@ -74,7 +75,7 @@ RSpec.describe 'Show single user version' do
 
       expect(response).to have_http_status(:ok)
       expect(response.parsed_body).to include(id: object.external_identifier)
-      expect(response.parsed_body).to include(display_title_ss: 'Test DRO')
+      expect(response.parsed_body).to include(display_title_ss: 'Test Object')
     end
   end
 end

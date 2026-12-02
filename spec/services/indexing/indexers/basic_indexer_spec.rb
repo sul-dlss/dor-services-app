@@ -8,7 +8,6 @@ RSpec.describe Indexing::Indexers::BasicIndexer do
       :dro,
       id: 'druid:xx999xx9999',
       admin_policy_id: 'druid:vv888vv8888',
-      label: 'item label',
       version: 4
     ).new(structural:, access:)
     Cocina::Models.with_metadata(dro, 'abc123', created: DateTime.parse('Wed, 01 Jan 2020 12:00:01 GMT'),
@@ -46,7 +45,6 @@ RSpec.describe Indexing::Indexers::BasicIndexer do
 
       it 'makes a solr doc' do
         expect(doc).to eq(
-          'obj_label_tesim' => 'item label',
           'current_version_ipsidv' => 4,
           'current_as_of_dttsi' => '2026-04-10T12:00:00.000000Z',
           'milestones_ssim' => %w[foo bar],
@@ -65,7 +63,6 @@ RSpec.describe Indexing::Indexers::BasicIndexer do
     context 'with no collections' do
       it 'makes a solr doc' do
         expect(doc).to eq(
-          'obj_label_tesim' => 'item label',
           'current_version_ipsidv' => 4,
           'current_as_of_dttsi' => '2026-04-10T12:00:00.000000Z',
           'milestones_ssim' => %w[foo bar],
@@ -88,7 +85,6 @@ RSpec.describe Indexing::Indexers::BasicIndexer do
 
       it 'makes a solr doc' do
         expect(doc).to eq(
-          'obj_label_tesim' => 'item label',
           'current_version_ipsidv' => 4,
           'current_as_of_dttsi' => '2026-04-10T12:00:00.000000Z',
           'milestones_ssim' => %w[foo bar],

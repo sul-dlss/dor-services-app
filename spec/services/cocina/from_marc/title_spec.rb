@@ -83,6 +83,25 @@ RSpec.describe Cocina::FromMarc::Title do
       end
     end
 
+    context 'with a 245a and an empty subfield b' do
+      # See az543gm6497
+      let(:marc_hash) do
+        {
+          'fields' => [
+            { '245' => { 'ind1' => '1', 'ind2' => '0', 'subfields' => [
+              { 'a' => 'Cameroons under United Kingdom trusteeship, 1948 :' },
+              { 'b' => '/' },
+              { 'c' => 'drawn and reproduced by Survey Department, Lagos, Nigeria.' }
+            ] } }
+          ]
+        }
+      end
+
+      it 'returns the basic title, ignoring the empty subfield b' do
+        expect(build).to eq([{ value: 'Cameroons under United Kingdom trusteeship, 1948' }])
+      end
+    end
+
     context 'with title with subtitle (245 abfgknps)' do
       let(:marc_hash) do
         {
@@ -212,6 +231,48 @@ RSpec.describe Cocina::FromMarc::Title do
                                 parallelValue: [
                                   { value: 'Mas̲navī.' },
                                   { value: 'مثنوى.' }
+                                ]
+                              }
+                            ])
+      end
+    end
+
+    context 'with title with multiple scripts and non-sorting characters (245/880)' do
+      # See yt945wz5602
+      let(:marc_hash) do
+        {
+          'fields' => [
+            { '245' => { 'ind1' => '1', 'ind2' => '3', 'subfields' => [
+              { '6' => '880-02' },
+              { 'a' => 'ha-Ṿeʻidah ha-shelishit shel ha-Mizraḥi :' },
+              { 'b' => 'Shiḳago, 23, 25, 26, ṿe-27 Iyar, din ṿe-ḥeshbon rishmi.' }
+            ] } },
+            { '880' => { 'ind1' => '1', 'ind2' => '1', 'subfields' => [
+              { '6' => '245-02//r' },
+              { 'a' => 'הועידה השלישית של המזרחי :' },
+              { 'b' => 'שיקגו, כ"ג, כ"ה, כ"ו וכ"ז אייר, דין וחשבון רשמי.' }
+            ] } }
+          ]
+        }
+      end
+
+      it 'does not split non-sorting characters out of the main title' do
+        expect(build).to eq([
+                              {
+                                parallelValue: [
+                                  {
+                                    structuredValue: [
+                                      { value: 'ha-Ṿeʻidah ha-shelishit shel ha-Mizraḥi', type: 'main title' },
+                                      { value: 'Shiḳago, 23, 25, 26, ṿe-27 Iyar, din ṿe-ḥeshbon rishmi.',
+                                        type: 'subtitle' }
+                                    ]
+                                  },
+                                  {
+                                    structuredValue: [
+                                      { value: 'הועידה השלישית של המזרחי', type: 'main title' },
+                                      { value: 'שיקגו, כ"ג, כ"ה, כ"ו וכ"ז אייר, דין וחשבון רשמי.', type: 'subtitle' }
+                                    ]
+                                  }
                                 ]
                               }
                             ])
@@ -572,6 +633,46 @@ RSpec.describe Cocina::FromMarc::Title do
       it 'returns the alternative title' do
         expect(build).to eq([
                               { value: 'The five red herrings. Prologue, chapter 1.', type: 'alternative' }
+                            ])
+      end
+    end
+
+    context 'with parallel structured title and a 740 alternative title (245/740/880)' do
+      # See ha101tb7807
+      let(:marc_hash) do
+        {
+          'fields' => [
+            { '245' => { 'ind1' => '1', 'ind2' => '3', 'subfields' => [
+              { '6' => '880-02' },
+              { 'a' => 'ha-Tsiyonut ha-sotsiyalisṭit-- mahi =' },
+              { 'b' => 'Was ist sozialistischer Zionismus /' },
+              { 'c' => 'Berl Locker.' }
+            ] } },
+            { '740' => { 'ind1' => ' ', 'ind2' => '0', 'subfields' => [
+              { 'a' => 'Was ist sozialistischer Zionismus.' }
+            ] } },
+            { '880' => { 'ind1' => '1', 'ind2' => '1', 'subfields' => [
+              { '6' => '245-02//r' },
+              { 'a' => 'הציונות הסוציאליסטית־מהי.' }
+            ] } }
+          ]
+        }
+      end
+
+      it 'returns the parallel structured title and the alternative title' do
+        expect(build).to eq([
+                              {
+                                parallelValue: [
+                                  {
+                                    structuredValue: [
+                                      { value: 'ha-Tsiyonut ha-sotsiyalisṭit-- mahi =', type: 'main title' },
+                                      { value: 'Was ist sozialistischer Zionismus', type: 'subtitle' }
+                                    ]
+                                  },
+                                  { value: 'הציונות הסוציאליסטית־מהי.' }
+                                ]
+                              },
+                              { value: 'Was ist sozialistischer Zionismus.', type: 'alternative' }
                             ])
       end
     end

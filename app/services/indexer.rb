@@ -12,13 +12,13 @@ class Indexer
       trace_id:,
       current_as_of:
     ).to_solr
-    solr.add(solr_doc)
+    solr = connect_solr
     # This logging is to assist with https://github.com/sul-dlss/dor-services-app/issues/5231
-    # It is capturing that a Solr document is being committed and the order relative to other commits.
+    # It is capturing that a Solr document is being added and the order relative to other adds.
     if Settings.indexer.logging
-      Rails.logger.info("[Indexing] Committing #{cocina_object.externalIdentifier} with trace_id=#{trace_id}")
+      Rails.logger.info("[Indexing] Adding #{cocina_object.externalIdentifier} with trace_id=#{trace_id}")
     end
-    solr.commit
+    solr.add(solr_doc, add_attributes: { commitWithin: 5000 })
   end
 
   def self.reindex_by_druid(druid:, trace_id: nil, current_as_of: nil)
@@ -35,6 +35,7 @@ class Indexer
   def self.delete(druid:)
     return unless Settings.solr.enabled
 
+    solr = connect_solr
     solr.delete_by_id(druid)
     solr.commit
   end
@@ -52,10 +53,10 @@ class Indexer
     end
   end
 
-  def self.solr
+  def self.connect_solr
     RSolr.connect(timeout: 120, open_timeout: 120, url: Settings.solr.url)
   end
-  private_class_method :solr
+  private_class_method :connect_solr
 
   def self.trace_id_for(druid:)
     source = Kernel.caller_locations(2, 1).first.to_s.delete_prefix("#{Rails.root}/") # rubocop:disable Rails/FilePath

@@ -13,17 +13,34 @@ module Indexing
 
       # @return [Hash] the partial solr document for collection title concerns
       def to_solr
-        {}.tap do |solr_doc|
-          parent_collections.each do |collection_obj|
-            cocina_display_record = CocinaDisplay::CocinaRecord.new(collection_obj.as_json)
-            coll_title = cocina_display_record.primary_title.to_s
-            next if coll_title.blank?
+        return {} if titles.empty?
 
-            solr_doc['collection_title_ssimdv'] ||= []
-            solr_doc['collection_title_ssimdv'] << coll_title
-            solr_doc['collection_title_tesim'] ||= []
-            solr_doc['collection_title_tesim'] << coll_title
-          end
+        {
+          'collection_title_ssimdv' => titles,
+          'collection_title_tesim' => titles,
+          'collection_title_druid_ssimdv' => title_druids
+        }
+      end
+
+      private
+
+      # memoize an array of collection titles and druids, so we can iterate over them for different fields
+      def titled_collections
+        @titled_collections ||= parent_collections.filter_map do |collection_obj|
+          title = CocinaDisplayRecordBuilder.build(collection_obj).primary_title.to_s
+          [title, collection_obj.externalIdentifier] if title.present?
+        end
+      end
+
+      # just the titles
+      def titles
+        titled_collections.map { |(title, _druid)| title }
+      end
+
+      # the composite title:druids
+      def title_druids
+        titled_collections.map do |(title, druid)|
+          Indexing::CompositeFacetValue.build(label: title, id: druid)
         end
       end
     end

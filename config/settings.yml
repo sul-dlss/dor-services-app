@@ -5,12 +5,12 @@ enabled_features:
   create_ur_admin_policy: false
   datacite_update: false
   orcid_update: true
+  refresh_folio_description_on_update: false
 
 # Ur Admin Policy
 ur_admin_policy:
   druid: druid:hv992ry2431
   agreement: druid:wv961pm7301
-  label: Ur-APO
 
 # Graveyard Admin Policy
 graveyard_admin_policy:
@@ -170,6 +170,7 @@ skip_workflows: -accession2WF
   -googleScannedBookWF
   -eemsAccessionWF
   -gisDiscoveryWF
+  -gisDeliveryWF
   -etdSubmitWF
   -hydrusAssemblyWF
   -disseminationWF

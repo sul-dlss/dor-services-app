@@ -74,7 +74,6 @@ class WorkflowStep < WorkflowApplicationRecord
     errors.add(:process, 'is not valid') unless valid_process_for_workflow?
   end
 
-  # rubocop:disable Metrics/AbcSize
   def attributes_for_process
     {
       version:,
@@ -83,14 +82,21 @@ class WorkflowStep < WorkflowApplicationRecord
       laneId: lane_id,
       elapsed:,
       attempts:,
-      datetime: updated_at.to_time.iso8601,
+      datetime: workflow_step_datetime,
       # context (which is deserialized as a hash by activerecord) as json so it can be deserialized by client
       context: context&.to_json,
       status:,
-      name: process
+      name: process,
+      activeVersion: active_version
     }.tap do |attr|
       attr[:errorMessage] = error_msg if error_msg
     end
   end
-  # rubocop:enable Metrics/AbcSize
+
+  # the returned date for the workflow step should depend on the step status
+  # some legacy completed steps have no completed_at, so fall back to updated_at
+  def workflow_step_datetime
+    datetime = completed? ? completed_at || updated_at : updated_at
+    datetime.to_time.iso8601
+  end
 end

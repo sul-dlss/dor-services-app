@@ -23,12 +23,14 @@ module Cocina
       end
 
       def build
-        {
+        event = {
           type:,
           location: locations,
           contributor: contributors,
           date:
         }.compact_blank
+
+        event if event.except(:type).present?
       end
 
       private
@@ -57,14 +59,14 @@ module Cocina
 
       def date
         value = field.subfields.find { it.code == date_code }&.value
+        value = value.delete_suffix('.') if value && strip_date_punctuation
         return if value.blank?
 
-        value = value.delete_suffix('.') if strip_date_punctuation
         [{ value:, type: }.compact_blank]
       end
 
       def values_for(*codes)
-        field.subfields.filter_map { |subfield| subfield.value if codes.include?(subfield.code) }
+        field.subfields.filter_map { |subfield| subfield.value.presence if codes.include?(subfield.code) }
       end
     end
   end

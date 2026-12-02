@@ -15,6 +15,8 @@ module Cocina
         @marc = marc
       end
 
+      PERIODICAL_TYPE_OF_CONTINUING_RESOURCE_CODES = [' ', 'g', 'j', 'p', 's', 't', '|', '\\'].freeze
+
       # @return [Array<Hash>] an array of form hashes
       def build # rubocop:disable Metrics/AbcSize,Metrics/CyclomaticComplexity,Metrics/MethodLength
         [
@@ -38,8 +40,10 @@ module Cocina
           end,
           build_resource_types,
           build_datacite_dissertation,
-          build_dataset_genre
-        ].flatten.compact
+          build_dataset_genre,
+          build_periodical_genre,
+          build_newspaper_genre
+        ].flatten.compact.uniq
       end
 
       PHYSICAL_MEDIUM_FIELDS = {
@@ -74,9 +78,7 @@ module Cocina
       end
 
       def build_extent(field)
-        values = field.subfields.filter_map do |sf|
-          sf.value if %w[a b c e f g 3].include?(sf.code)
-        end
+        values = Util.subfield_values(field, %w[a b c e f g 3])
         return nil if values.empty?
 
         { value: values.join(' '), type: 'extent' }
@@ -85,29 +87,31 @@ module Cocina
       def build_physical_medium(field)
         return unless field
 
-        field.subfields.map do |sf|
-          value = PHYSICAL_MEDIUM_FIELDS[sf.code]
-          next unless value
+        field.subfields.filter_map do |sf|
+          label = PHYSICAL_MEDIUM_FIELDS[sf.code]
+          next unless label && sf.value.present?
 
-          { note: [{ value: sf.value, displayLabel: value }] }
+          { note: [{ value: sf.value, displayLabel: label }] }
         end
       end
 
       def build_sound_characteristics(field)
         return unless field
 
-        field.subfields.map do |sf|
-          value = SOUND_CHARACTERISTICS[sf.code]
-          next unless value
+        field.subfields.filter_map do |sf|
+          label = SOUND_CHARACTERISTICS[sf.code]
+          next unless label && sf.value.present?
 
-          { note: [{ value: sf.value, displayLabel: value }] }
+          { note: [{ value: sf.value, displayLabel: label }] }
         end
       end
 
       def build_organization_and_arrangement(field)
         return unless field
 
-        values = [field['3'], field['c'], field['a'], field['b']].compact
+        values = [field['3'], field['c'], field['a'], field['b']].compact_blank
+        return nil if values.empty?
+
         { note: [{ value: values.join(' '), type: 'arrangement' }] }
       end
 
@@ -115,8 +119,8 @@ module Cocina
         return unless field
 
         [].tap do |genres|
-          genres << { value: field['a'], type: 'genre' } if field['a']
-          genres << { value: field['v'], type: 'genre' } if field['v']
+          genres << { value: field['a'], type: 'genre' } if field['a'].present?
+          genres << { value: field['v'], type: 'genre' } if field['v'].present?
         end
       end
 
@@ -131,13 +135,13 @@ module Cocina
 
       def build_cartographic(field)
         vals = []
-        vals << { value: field['a'], type: 'map scale' } if field['a']
-        vals << { value: field['b'], type: 'map projection' } if field['b']
+        vals << { value: field['a'], type: 'map scale' } if field['a'].present?
+        vals << { value: field['b'], type: 'map projection' } if field['b'].present?
         vals.compact
       end
 
       def build_content_type(field)
-        return unless field
+        return unless field && field['a'].present?
 
         { value: field['a'], type: 'genre' }
       end
@@ -152,6 +156,40 @@ module Cocina
         return unless marc['008'] && marc['008'].value[26] == 'a' && marc.leader[6] == 'm'
 
         { value: 'dataset', type: 'genre', source: { code: 'local' } }
+      end
+
+      def periodical?
+        periodical_leader_and_008? || periodical_006? || periodical_590?
+      end
+
+      def periodical_leader_and_008?
+        return false unless marc.leader && marc['008']
+
+        marc.leader[7] == 's' && PERIODICAL_TYPE_OF_CONTINUING_RESOURCE_CODES.include?(marc['008'].value[21])
+      end
+
+      def periodical_006?
+        marc.fields('006').any? do |field006|
+          field006.value[0] == 's' && PERIODICAL_TYPE_OF_CONTINUING_RESOURCE_CODES.include?(field006.value[4])
+        end
+      end
+
+      def periodical_590?
+        marc.fields('590').any? { |field590| field590['a']&.delete_suffix('.') == 'MARCit brief record' }
+      end
+
+      def newspaper?
+        newspaper_leader_and_008? || newspaper_006?
+      end
+
+      def newspaper_leader_and_008?
+        return false unless marc.leader && marc['008']
+
+        marc.leader[7] == 's' && marc['008'].value[21] == 'n'
+      end
+
+      def newspaper_006?
+        marc.fields('006').any? { |field006| field006.value[0] == 's' && field006.value[4] == 'n' }
       end
 
       def build_resource_types # rubocop:disable Metrics/CyclomaticComplexity,Metrics/MethodLength,Metrics/AbcSize
@@ -306,6 +344,18 @@ module Cocina
           { value: 'Manuscript', type: 'resource type', source: { value: 'LC Resource Types Scheme' } },
           { value: 'Text', type: 'resource type', source: { value: 'LC Resource Types Scheme' } }
         ]
+      end
+
+      def build_periodical_genre
+        return unless periodical?
+
+        [{ value: 'Periodicals', type: 'genre' }]
+      end
+
+      def build_newspaper_genre
+        return unless newspaper?
+
+        [{ value: 'Newspapers', type: 'genre' }]
       end
 
       attr_reader :marc

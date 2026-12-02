@@ -31,8 +31,7 @@ RSpec.describe Indexer do
         trace_id:,
         current_as_of: nil
       )
-      expect(solr).to have_received(:add).with(solr_doc)
-      expect(solr).to have_received(:commit)
+      expect(solr).to have_received(:add).with(solr_doc, add_attributes: { commitWithin: 5000 })
     end
 
     context 'when solr is not enabled' do

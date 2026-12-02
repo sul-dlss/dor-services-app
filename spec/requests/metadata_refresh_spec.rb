@@ -24,12 +24,12 @@ RSpec.describe 'Refresh metadata' do
     }
   end
   let(:cocina_object) do
-    build(:dro, id: druid, label: 'A new map of Africa', admin_policy_id: apo_druid).new(identification:, description:)
+    build(:dro, id: druid, admin_policy_id: apo_druid).new(identification:, description:)
   end
   let(:today) { Time.zone.today.iso8601 }
 
   let(:updated_cocina_object) do
-    build(:dro, id: druid, label: 'A new map of Africa', admin_policy_id: apo_druid).new(
+    build(:dro, id: druid, admin_policy_id: apo_druid).new(
       identification:,
       description: {
         title: [{ value: 'Paying for College' }],
@@ -78,7 +78,18 @@ RSpec.describe 'Refresh metadata' do
       post '/v1/objects/druid:mk420bs7601/refresh_metadata',
            headers: { 'Authorization' => "Bearer #{jwt}" }
       expect(response).to be_successful
-      expect(UpdateObjectService).to have_received(:update).with(cocina_object: updated_cocina_object)
+      expect(UpdateObjectService).to have_received(:update).with(cocina_object: updated_cocina_object,
+                                                                 auto_refresh_description: false, who: nil)
+    end
+  end
+
+  context 'with a user name' do
+    it 'records who requested the refresh' do
+      post '/v1/objects/druid:mk420bs7601/refresh_metadata?user_name=jcoyne',
+           headers: { 'Authorization' => "Bearer #{jwt}" }
+      expect(response).to be_successful
+      expect(UpdateObjectService).to have_received(:update).with(cocina_object: updated_cocina_object,
+                                                                 auto_refresh_description: false, who: 'jcoyne')
     end
   end
 
@@ -167,9 +178,9 @@ RSpec.describe 'Refresh metadata' do
     context 'when Cocina validation error' do
       let(:result) { Success(RefreshDescriptionFromCatalog::Result.new(description_props)) }
       let(:description_props) do
-        # Missing title
+        # Invalid title type
         {
-          purl: "https://purl.stanford.edu/#{druid.delete_prefix('druid:')}"
+          title: [{ value: 'Paying for College', type: 'not a type' }]
         }
       end
 
@@ -181,7 +192,7 @@ RSpec.describe 'Refresh metadata' do
         post '/v1/objects/druid:mk420bs7601/refresh_metadata',
              headers: { 'Authorization' => "Bearer #{jwt}" }
         expect(response).to have_http_status(:unprocessable_content)
-        expect(response.body).to match('\\\"title\\\" is a required property')
+        expect(response.body).to include('Unrecognized types in description: title1 (not a type)')
       end
     end
   end

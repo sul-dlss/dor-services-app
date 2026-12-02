@@ -35,7 +35,10 @@ class PropertyExistenceDrosWithoutHrid
     ActiveRecord::Base.connection.execute(SQL_QUERY).to_a.each do |row|
       next if row.blank?
 
-      collection_name = RepositoryObject.collections.find_by(external_identifier: row['collection_druid'])&.head_version&.label
+      collection_head_version = RepositoryObject.collections.find_by(external_identifier: row['collection_druid'])&.head_version
+      if collection_head_version&.has_cocina?
+        collection_name = CocinaDisplay::CocinaRecord.new(collection_head_version.to_cocina.to_h.with_indifferent_access).display_title
+      end
 
       puts [
         row['item_druid'],

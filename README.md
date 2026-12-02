@@ -29,9 +29,24 @@ Developer notes:
 * Most GraphQL code is in `app/graphql`.
 * In local development, the [GraphiQL browser](https://github.com/graphql/graphiql) is available at http://localhost:3000/graphiql.
 
+## Database connections
+Both the DSA and workflow databases are configured with a maximum number of allowed connections (`SHOW max_connections;`). The following describes the use of connections by parts of production DSA:
+
+* 2 per passenger process (1 needed + 1 headroom) x 45 processes x 2 servers = 180
+  * This is configured by the MAX_DB_CONNECTIONS env variable in puppet.
+* 7 per sidekiq process (concurrency of 6 + 1 headroom) x 8 processes x 5 servers = 280
+  * This is configured by the MAX_DB_CONNECTIONS env variable in puppet.
+* 2 per export-cocina-head-versions process x 6 processes = 12
+  * This is configured by setting the MAX_DB_CONNECTIONS env variable in schedule.rb
+* 2 per validate-cocina process x 12 processes = 24
+* 5 per sneakers process x ((1 sneakers worker class x 1 processes per worker class) + 1 supervisor) x 2 servers = 20
+ * CreateEventJob is the worker class. It is configured to have 1 process (instead of default of 4).
+* headroom = 25
+Total: 541
+
 ## Developer Notes
 
-DOR Services App is a Rails app.
+DOR Services App is a Rails app. Use Ruby 4.0.7 for development and testing.
 
 ### Background Jobs
 
@@ -88,7 +103,65 @@ sudo /usr/bin/systemctl stop sneakers
 sudo /usr/bin/systemctl status sneakers
 ```
 
-This is started automatically during a deploy via capistrano
+This is started automatically during a deploy via capistrano. Note that sneakers only runs on some worker servers.
+
+## Events
+
+Events record the history of an SDR object (e.g., registration, version open/close, publishing, preservation, indexing). They are stored in the `events` table (`Event` model) with a `druid`, an `event_type`, a `data` hash, and a `created_at` timestamp.
+
+### Adding a new event type
+
+`Event` validates that `event_type` is one of `Event::EVENT_TYPES` (`app/models/event.rb`), so an event of a new type is rejected until it has been added there. The valid event types can be listed with `GET /v1/event_types`.
+
+### Creating events
+
+#### From within DSA
+
+Use `EventFactory`, which adds `host` and `invoked_by` to the data:
+
+```ruby
+EventFactory.create(druid:, event_type: 'version_open', data: { who:, version: version.to_s, description: })
+```
+
+#### From another application, via RabbitMQ with Dor Event Client (preferred)
+
+[dor-event-client](https://github.com/sul-dlss/dor-event-client) publishes the event to the `sdr.objects.event` topic exchange (with the event type as the routing key). DSA consumes the `dsa.create-event` queue (see `CreateEventJob` and [RabbitMQ queue workers](#rabbitmq-queue-workers)). This is asynchronous, so the creating application doesn't wait on or depend on DSA being available.
+
+```ruby
+Dor::Event::Client.create(druid: 'druid:bb408qn5061', type: 'h3_review_approved', data: { who: 'jdoe' })
+```
+
+#### From another application, via the REST API with Dor Services Client
+
+[dor-services-client](https://github.com/sul-dlss/dor-services-client) calls `POST /v1/objects/:object_id/events`, which creates the event synchronously.
+
+```ruby
+Dor::Services::Client.object('druid:bb408qn5061').events.create(type: 'ocr_success', data: { host:, invoked_by: 'abbyy_watcher' })
+```
+
+### Conventions
+
+Event types:
+* Use snake_case (a few older types use hyphens, e.g., `cleanup-workspace`; don't follow them).
+* Prefix types created outside of DSA with the application name (e.g., `h3_review_approved`, `argo_permission_created`, `earthworks_indexing_success`) unless the type is shared by several applications (e.g., `indexing_success`, distinguished by `target`).
+* For outcomes, use suffixes like `_success`/`_errored` or `_complete`; for requests, `_request_received`.
+
+Data keys (snake_case):
+
+| Key | Meaning |
+| --- | --- |
+| `host` | Hostname of the server that created the event. |
+| `invoked_by` | The application or user / token that caused the event (e.g., `preservation-catalog`, `indexer`). |
+| `who` | The sunetid of the user who performed the action. |
+| `description` | A human-readable description (e.g., a version description). |
+| `version` | The object (repository object) version, as a string. |
+| `user_version` | The user version, as a string. |
+| `message` / `error` | A description of why something was skipped or failed. |
+| `context` | Additional details about an error. |
+| `target` | The system being acted on (e.g., `Searchworks` for indexing events). |
+| `request` | The Cocina object submitted with the request (e.g., `registration`, `update`). |
+
+Keep `data` a flat hash of simple values where possible, and use the same keys for every event of a given type.
 
 ## Cron check-ins
 
@@ -200,6 +273,7 @@ Custom reports are stored in dor-services-app in the `app/reports` directory.  E
     export DATABASE_USERNAME=$DOR_SERVICES_DB_USER
     export DATABASE_HOSTNAME=$DOR_SERVICES_DB_STAGE_HOST
     export DATABASE_PASSWORD=$DOR_SERVICES_DB_STAGE_PWD
+    export MAX_DB_CONNECTIONS=2
     ```
 
    PROD
@@ -208,6 +282,7 @@ Custom reports are stored in dor-services-app in the `app/reports` directory.  E
     export DATABASE_USERNAME=$DOR_SERVICES_DB_USER
     export DATABASE_HOSTNAME=$DOR_SERVICES_DB_PROD_HOST
     export DATABASE_PASSWORD=$DOR_SERVICES_DB_PROD_PWD
+    export MAX_DB_CONNECTIONS=2
     ```
 1. Run the report (good idea to do it in a screen or via background process in case you get disconnected):
     ```shell

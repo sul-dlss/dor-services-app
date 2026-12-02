@@ -14,7 +14,7 @@ RSpec.describe Indexing::Indexers::CompositeIndexer do
   end
 
   let(:cocina_item) do
-    build(:dro, id: druid).new(
+    build(:dro, id: druid, admin_policy_id: apo_id).new(
       description: {
         title: [{ value: 'Test item' }],
         subject: [{ type: 'topic', value: 'word' }],
@@ -41,14 +41,16 @@ RSpec.describe Indexing::Indexers::CompositeIndexer do
         'main_title_tenim' => ['Test item'],
         'full_title_tenim' => ['Test item'],
         'display_title_ss' => 'Test item',
+        'sort_title_ssidv' => 'test item',
         'apo_title_ssimdv' => ['test admin policy'],
+        'apo_title_druid_ssimdv' => ['test admin policy:druid:gf999hb9999'],
         'metadata_source_ssimdv' => ['DOR'],
         'druid_bare_ssi' => 'mx123ms3333',
         'druid_prefixed_ssi' => 'druid:mx123ms3333',
         'subject_topic_other_ssimdv' => ['word'],
         'subject_topic_tesim' => ['word'],
-        'sw_format_ssimdv' => [
-          'Software/Multimedia'
+        'format_ssimdv' => [
+          'No format specified'
         ]
       )
       # rubocop:enable Style/StringHashKeys

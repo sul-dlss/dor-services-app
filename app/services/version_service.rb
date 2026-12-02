@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 # Open and close versions
-# rubocop:disable Metrics/ClassLength
+# rubocop:disable-next Metrics/ClassLength
 class VersionService
   class VersioningError < StandardError; end
 
@@ -26,6 +26,10 @@ class VersionService
                  user_version_mode: DEFAULT_USER_VERSION_MODE, accession_args: {})
     new(druid:, version:).close(description:, user_name:, start_accession:, user_version_mode:,
                                 accession_args: accession_args)
+  end
+
+  def self.update_description(druid:, version:, description:, user_name: nil)
+    new(druid:, version:).update_description(description:, user_name:)
   end
 
   def self.can_close?(...)
@@ -77,12 +81,12 @@ class VersionService
 
     repository_object.open_version!(description:, from_version: from_repository_object_version)
 
-    Indexer.reindex_later(druid: cocina_object.externalIdentifier)
-
     new_version = repository_object.opened_version.version
     Workflow::Service.create(druid:, workflow_name: 'versioningWF', version: new_version.to_s)
     EventFactory.create(druid:, event_type: 'version_open',
                         data: { who: opening_user_name, version: new_version.to_s, description: })
+
+    Indexer.reindex_later(druid: cocina_object.externalIdentifier)
     # Reloading to get correct lock value.
     repository_object.reload.to_cocina_with_metadata
   end
@@ -150,7 +154,11 @@ class VersionService
     update_user_version(user_version_mode:, repository_object:, publish: !start_accession)
     update_previous_user_versions(repository_object:)
 
-    return unless start_accession
+    # Accessioning reindexes, so only reindex here when not accessioning.
+    unless start_accession
+      Indexer.reindex_later(druid:)
+      return
+    end
 
     Workflow::Service.create(druid:, workflow_name: 'accessionWF', version: version.to_s,
                              **accession_args)
@@ -212,6 +220,24 @@ class VersionService
                                            'ready to answer queries.'
   end
 
+  # Updates the description of the currently opened version
+  # @param [String] description new description of version change (required)
+  # @param [String] user_name add username to the events datastream (optional)
+  # @raise [VersionService::VersioningError] if the object does not have an opened version
+  def update_description(description:, user_name: nil)
+    raise ArgumentError, 'description is required to update a version description' if description.blank?
+
+    previous_description = repository_object.opened_version&.version_description
+    begin
+      repository_object.update_opened_version_description!(description:)
+    rescue RepositoryObject::VersionNotOpened => e
+      raise VersionService::VersioningError, e.message
+    end
+
+    EventFactory.create(druid:, event_type: 'version_description_update',
+                        data: { who: user_name, version: version.to_s, description:, previous_description: })
+  end
+
   # Discards (delete) the current version of an object
   # @raise [VersionService::VersioningError] if the version cannot be discarded
   def discard
@@ -260,7 +286,7 @@ class VersionService
     end
     if assembling?
       raise VersionService::VersioningError,
-            "Trying to close version #{version} on #{druid} which has active assemblyWF"
+            "Trying to close version #{version} on #{druid} which is assembling"
     end
     raise VersionService::VersioningError, "accessionWF already created for versioned object #{druid}" if accessioning?
   end
@@ -307,4 +333,3 @@ class VersionService
     @repository_object ||= RepositoryObject.includes(:head_version).find_by(external_identifier: druid)
   end
 end
-# rubocop:enable Metrics/ClassLength

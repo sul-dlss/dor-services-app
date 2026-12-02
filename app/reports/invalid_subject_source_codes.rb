@@ -3,7 +3,7 @@
 # Invoke via:
 # bin/rails r -e production "InvalidSubjectSourceCodes.report"
 #
-# rubocop:disable Metrics/CollectionLiteralLength
+# rubocop:disable-next Metrics/CollectionLiteralLength
 class InvalidSubjectSourceCodes
   # NOTE: Prefer strict JSON querying over lax when using the `.**` operator, per
   #       https://www.postgresql.org/docs/14/functions-json.html#STRICT-AND-LAX-MODES
@@ -123,9 +123,15 @@ class InvalidSubjectSourceCodes
         collection_druid = rows.first['collection_id']
         next if collection_druid == 'druid:yh583fk3400' # ignore the google books collection
 
-        collection_name = RepositoryObject.collections.find_by(external_identifier: collection_druid)&.head_version&.label
+        collection_head_version = RepositoryObject.collections.find_by(external_identifier: collection_druid)&.head_version
+        if collection_head_version&.has_cocina?
+          collection_name = CocinaDisplay::CocinaRecord.new(collection_head_version.to_cocina.to_h.with_indifferent_access).display_title
+        end
         apo_druid = rows.first['apo']
-        apo_name = RepositoryObject.admin_policies.find_by(external_identifier: apo_druid)&.head_version&.label
+        apo_head_version = RepositoryObject.admin_policies.find_by(external_identifier: apo_druid)&.head_version
+        if apo_head_version&.has_cocina?
+          apo_name = CocinaDisplay::CocinaRecord.new(apo_head_version.to_cocina.to_h.with_indifferent_access).display_title
+        end
         title = (rows.first['structured_title'] || rows.first['title'])&.delete("\n")
 
         omit_values = rows.filter_map { |row| row['omit_value'] }.uniq
@@ -145,4 +151,3 @@ class InvalidSubjectSourceCodes
       end
   end
 end
-# rubocop:enable Metrics/CollectionLiteralLength

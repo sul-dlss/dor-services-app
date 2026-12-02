@@ -33,7 +33,7 @@ module Indexing
           'resource_count_itsi' => file_sets.size,
           'preserved_size_lpsidv' => preserved_size, # long to support very large sizes
           'human_preserved_size_ss' => ActiveSupport::NumberHelper.number_to_human_size(preserved_size),
-          'content_file_roles_ssimdv' => files.filter_map(&:use),
+          'content_file_roles_ssimdv' => files.filter_map(&:use).uniq,
           'first_shelved_image_ss' => first_shelved_image
         }
       end

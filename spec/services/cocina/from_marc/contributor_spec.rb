@@ -485,6 +485,28 @@ RSpec.describe Cocina::FromMarc::Contributor do
         it 'returns person contributor' do
           expect(build).to eq [{ type: 'person', name: [{ value: 'Street, Stephen (Double bassist).' }] }]
         end
+
+        context 'when blank' do
+          let(:marc_hash) do
+            {
+              'fields' => [
+                { '700' => {
+                  'ind1' => '1',
+                  'ind2' => ' ',
+                  'subfields' => [
+                    {
+                      'a' => ''
+                    }
+                  ]
+                } }
+              ]
+            }
+          end
+
+          it 'returns empty' do
+            expect(build).to eq([])
+          end
+        end
       end
 
       context 'with multiple contributors' do
@@ -593,6 +615,38 @@ RSpec.describe Cocina::FromMarc::Contributor do
           expect(build).to be_empty
         end
       end
+
+      context 'when $t is blank' do
+        # See #6232
+        let(:marc_hash) do
+          {
+            'fields' => [
+              { '700' => {
+                'ind1' => '1',
+                'ind2' => ' ',
+                'subfields' => [
+                  {
+                    'a' => 'Chikamatsu, Monzaemon,'
+                  },
+                  {
+                    'd' => '1653-1725.'
+                  },
+                  {
+                    't' => ''
+                  }
+                ]
+              } }
+            ]
+          }
+        end
+
+        it 'does not filter it out' do
+          expect(build).to eq [{
+            type: 'person',
+            name: [{ value: 'Chikamatsu, Monzaemon, 1653-1725.' }]
+          }]
+        end
+      end
     end
 
     context 'with Family contributor (700 ind1=3)' do
@@ -689,6 +743,28 @@ RSpec.describe Cocina::FromMarc::Contributor do
             { type: 'organization', name: [{ value: 'United Arab Republic. Idārat al-Taʻbiʼah al-ʻĀmmah.' }] },
             { type: 'organization', name: [{ value: 'ادارة التعبئة العامة.' }] }
           ]
+        end
+      end
+
+      context 'when blank' do
+        let(:marc_hash) do
+          {
+            'fields' => [
+              { '710' => {
+                'ind1' => '1',
+                'ind2' => ' ',
+                'subfields' => [
+                  {
+                    'a' => ''
+                  }
+                ]
+              } }
+            ]
+          }
+        end
+
+        it 'returns empty' do
+          expect(build).to eq []
         end
       end
     end

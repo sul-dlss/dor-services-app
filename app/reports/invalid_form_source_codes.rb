@@ -3,7 +3,7 @@
 # Invoke via:
 # bin/rails r -e production "InvalidFormSourceCodes.report"
 #
-# rubocop:disable Metrics/CollectionLiteralLength
+# rubocop:disable-next Metrics/CollectionLiteralLength
 class InvalidFormSourceCodes
   # NOTE: Prefer strict JSON querying over lax when using the `.**` operator, per
   #       https://www.postgresql.org/docs/14/functions-json.html#STRICT-AND-LAX-MODES
@@ -99,9 +99,15 @@ class InvalidFormSourceCodes
       .group_by { |row| row['external_identifier'] }
       .map do |id, rows|
       collection_druid = rows.first['collection_id']
-      collection_name = RepositoryObject.collections.find_by(external_identifier: collection_druid)&.head_version&.label
+      collection_head_version = RepositoryObject.collections.find_by(external_identifier: collection_druid)&.head_version
+      if collection_head_version&.has_cocina?
+        collection_name = CocinaDisplay::CocinaRecord.new(collection_head_version.to_cocina.to_h.with_indifferent_access).display_title
+      end
       apo_druid = rows.first['apo']
-      apo_name = RepositoryObject.admin_policies.find_by(external_identifier: apo_druid)&.head_version&.label
+      apo_head_version = RepositoryObject.admin_policies.find_by(external_identifier: apo_druid)&.head_version
+      if apo_head_version&.has_cocina?
+        apo_name = CocinaDisplay::CocinaRecord.new(apo_head_version.to_cocina.to_h.with_indifferent_access).display_title
+      end
       title = (rows.first['structured_title'] || rows.first['title'])&.delete("\n")
 
       [
@@ -117,4 +123,3 @@ class InvalidFormSourceCodes
     end
   end
 end
-# rubocop:enable Metrics/CollectionLiteralLength
