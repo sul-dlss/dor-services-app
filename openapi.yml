@@ -1555,6 +1555,50 @@ paths:
                 type: object
                 additionalProperties:
                   $ref: "#/components/schemas/VersionStatus"
+  /v1/objects/workflows/errors:
+    post:
+      tags:
+        - workflows
+      summary: Finds the current workflow errors for multiple objects.
+      description: |-
+        Returns the current errors for each object: the processes in error as of each workflow's latest version.
+
+        The response is an object with every requested druid as a key and an array of its current errors as the value.
+        An object with no current errors, or that is not found, has an empty array.
+
+        Callers should send small batches of druids (e.g., 25).
+      operationId: "workflows#batch_errors"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              # Using an object instead of array due to https://github.com/interagent/committee/issues/220
+              type: object
+              required:
+                - externalIdentifiers
+              properties:
+                externalIdentifiers:
+                  type: array
+                  items:
+                    $ref: "https://raw.githubusercontent.com/sul-dlss/cocina-models/refs/tags/v0.113.0/schema.json#/$defs/Druid"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties:
+                  type: array
+                  items:
+                    $ref: "#/components/schemas/WorkflowError"
+        "400":
+          description: Bad request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
   "/v1/objects/{id}":
     patch:
       tags:
@@ -2183,6 +2227,30 @@ components:
         versionDescription:
           type: string
           description: a message that explains what changed
+    WorkflowError:
+      type: object
+      required:
+        - workflowName
+        - process
+        - version
+        - datetime
+      properties:
+        workflowName:
+          type: string
+          example: accessionWF
+        process:
+          type: string
+          example: shelve
+        version:
+          type: integer
+          description: the version of the workflow the process is in
+        errorMessage:
+          type: string
+          description: omitted if the process has no error message
+        datetime:
+          type: string
+          format: date-time
+          description: when the process went into error
     BackgroundJobResultResponse:
       type: object
       properties:

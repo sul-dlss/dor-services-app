@@ -2,6 +2,12 @@
 
 # Controller for workflow lifecycles
 class WorkflowsController < WorkflowApplicationController
+  before_action :validate_from_openapi, only: :batch_errors
+
+  rescue_from(JSONSchemer::Rails::RequestValidationError) do |e|
+    json_api_error(status: :bad_request, message: e.message)
+  end
+
   def index
     render xml: Workflow::Service.workflows_xml(druid:)
   end
@@ -23,6 +29,11 @@ class WorkflowsController < WorkflowApplicationController
     Workflow::Service.skip_all(druid:, workflow_name:, note: params[:note])
 
     head :no_content
+  end
+
+  def batch_errors
+    druids = params.expect(externalIdentifiers: [])
+    render json: Workflow::ErrorsBatchService.call(druids:)
   end
 
   private
