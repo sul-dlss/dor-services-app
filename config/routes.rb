@@ -51,6 +51,7 @@ Rails.application.routes.draw do
         get 'find'
         post 'find_all'
         post 'versions/status', to: 'versions#batch_status'
+        post 'workflows/errors', to: 'workflows#batch_errors'
       end
 
       resources :members, only: [:index], defaults: { format: :json }
