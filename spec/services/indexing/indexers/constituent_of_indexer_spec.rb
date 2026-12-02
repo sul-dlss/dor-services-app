@@ -36,7 +36,7 @@ RSpec.describe Indexing::Indexers::ConstituentOfIndexer do
       let(:parent_virtual_objects) { [virtual_object] }
 
       before do
-        allow(Cocina::Models::Builders::TitleBuilder).to receive(:build).and_return('')
+        allow(CocinaDisplayRecordBuilder).to receive(:display_title).and_return(nil)
       end
 
       it 'does not include the virtual object' do

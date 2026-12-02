@@ -21,7 +21,7 @@ module Indexing
 
       def title_druids
         @title_druids ||= parent_virtual_objects.filter_map do |virtual_object|
-          title = Cocina::Models::Builders::TitleBuilder.build(virtual_object.description.title)
+          title = CocinaDisplayRecordBuilder.display_title(virtual_object)
           Indexing::CompositeFacetValue.build(label: title, id: virtual_object.externalIdentifier) if title.present?
         end
       end
