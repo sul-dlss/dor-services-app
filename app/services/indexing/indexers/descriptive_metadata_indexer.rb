@@ -160,7 +160,16 @@ module Indexing
       end
 
       def cocina_display_record
-        @cocina_display_record ||= CocinaDisplay::CocinaRecord.new(cocina.to_h.with_indifferent_access)
+        @cocina_display_record ||= CocinaDisplay::CocinaRecord.new(cocina_hash_without_structural.with_indifferent_access)
+      end
+
+      # The descriptive methods used here don't read structural metadata, and converting its files to a hash can be
+      # most of the work of indexing an object with many files.
+      # A version whose stored cocina is no longer valid is indexed from an InvalidCocina, a hash rather than a struct.
+      def cocina_hash_without_structural
+        return cocina.to_h.except(:structural) if cocina.is_a?(Dor::Services::Client::InvalidCocina)
+
+        cocina.attributes.except(:structural).transform_values { |value| value.is_a?(Dry::Struct) ? value.to_h : value }
       end
     end
   end
