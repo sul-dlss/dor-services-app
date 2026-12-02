@@ -90,9 +90,9 @@ class UpdateObjectService
     @cocina_object = cocina_object.new(description: result.value!.description_props) if result.success?
   end
 
+  # Has the title of the collection changed?
   def need_to_update_members?
-    cocina_object.collection? &&
-      object_title(druid) != Cocina::Models::Builders::TitleBuilder.build(cocina_object.description.title)
+    cocina_object.collection? && object_title(druid) != title_for(cocina_object)
   end
 
   def collection_changed?
@@ -115,8 +115,7 @@ class UpdateObjectService
   end
 
   def title_changed?
-    Cocina::Models::Builders::TitleBuilder.build(previous_cocina_object.description.title) !=
-      Cocina::Models::Builders::TitleBuilder.build(cocina_object.description.title)
+    title_for(previous_cocina_object) != title_for(cocina_object)
   end
 
   def constituents_for(cocina)
@@ -155,7 +154,11 @@ class UpdateObjectService
   def object_title(druid)
     return 'None' unless druid
 
-    Cocina::Models::Builders::TitleBuilder.build(CocinaObjectStore.find(druid).description.title)
+    title_for(CocinaObjectStore.find(druid))
+  end
+
+  def title_for(cocina)
+    CocinaDisplayRecordBuilder.display_title(cocina)
   end
 
   def persist! # rubocop:disable Metrics/MethodLength, Metrics/AbcSize

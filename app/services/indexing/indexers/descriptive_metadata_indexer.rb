@@ -86,28 +86,32 @@ module Indexing
       end
 
       def main_title
-        Cocina::Models::Builders::TitleBuilder.main_title(cocina.description.title)
+        title_values.map(&:short_title)
       end
 
       def full_title
-        Cocina::Models::Builders::TitleBuilder.full_title(cocina.description.title)
+        title_values.map(&:display_title)
       end
 
       def additional_titles
-        Cocina::Models::Builders::TitleBuilder.additional_titles(cocina.description.title)
+        (cocina_display_record.all_titles - [title]).flat_map(&:parallel_values).map(&:short_title)
       end
 
       def display_title
-        Cocina::Models::Builders::TitleBuilder.build(cocina.description.title,
-                                                     catalog_links: catalog_links)
+        title&.display_title
       end
 
-      # cocina-display only considers a title primary if it is marked primary or is untyped, so
-      # fall back to the first title the way display_title does. Otherwise a record whose only
-      # title is typed (e.g. uniform) would sort last despite having a title to display.
       def sort_title
-        title = cocina_display_record.primary_title || cocina_display_record.all_titles.first
-        title.sort_title.downcase
+        title&.sort_title&.downcase
+      end
+
+      def title
+        @title ||= CocinaDisplayRecordBuilder.title(cocina_display_record)
+      end
+
+      # All parallel values (e.g., transliterations) of the title.
+      def title_values
+        Array(title&.parallel_values)
       end
 
       def format
@@ -153,23 +157,8 @@ module Indexing
         @all_search_text ||= Indexing::Builders::AllSearchTextBuilder.build(cocina.description)
       end
 
-      def catalog_links
-        return [] if cocina.is_a?(Cocina::Models::AdminPolicyWithMetadata)
-
-        Array(cocina.identification.catalogLinks)
-      end
-
       def cocina_display_record
-        @cocina_display_record ||= CocinaDisplay::CocinaRecord.new(cocina_hash_without_structural.with_indifferent_access)
-      end
-
-      # The descriptive methods used here don't read structural metadata, and converting its files to a hash can be
-      # most of the work of indexing an object with many files.
-      # A version whose stored cocina is no longer valid is indexed from an InvalidCocina, a hash rather than a struct.
-      def cocina_hash_without_structural
-        return cocina.to_h.except(:structural) if cocina.is_a?(Dor::Services::Client::InvalidCocina)
-
-        cocina.attributes.except(:structural).transform_values { |value| value.is_a?(Dry::Struct) ? value.to_h : value }
+        @cocina_display_record ||= CocinaDisplayRecordBuilder.build(cocina)
       end
     end
   end
