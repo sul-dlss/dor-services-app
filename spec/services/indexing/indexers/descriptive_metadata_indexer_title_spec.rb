@@ -94,8 +94,8 @@ RSpec.describe Indexing::Indexers::DescriptiveMetadataIndexer do
         expect(doc['main_title_tenim']).to eq ['A title']
       end
 
-      it 'full_title_tenim is rebuilt structuredValue withOUT additional punctuation' do
-        expect(doc['full_title_tenim']).to eq ['A title a subtitle Vol. 1 Supplement']
+      it 'full_title_tenim is rebuilt structuredValue with punctuation' do
+        expect(doc['full_title_tenim']).to eq ['A title : a subtitle. Vol. 1, Supplement']
       end
 
       it 'additional_titles_tenim is nil' do
@@ -146,16 +146,16 @@ RSpec.describe Indexing::Indexers::DescriptiveMetadataIndexer do
         expect(doc['main_title_tenim']).to eq ['The title']
       end
 
-      it 'full_title_tenim is rebuilt structured value withOUT additional punctuation' do
-        expect(doc['full_title_tenim']).to eq ['The title Vol. 1 Supplement a subtitle']
+      it 'full_title_tenim is rebuilt structured value in common order with punctuation' do
+        expect(doc['full_title_tenim']).to eq ['The title : a subtitle. Vol. 1, Supplement']
       end
 
       it 'additional_titles_tenim is nil' do
         expect(doc['additional_titles_tenim']).to be_nil
       end
 
-      it 'display_title_ss is rebuilt structured value with punctuation' do
-        expect(doc['display_title_ss']).to eq 'The title. Vol. 1, Supplement : a subtitle'
+      it 'display_title_ss is rebuilt structured value in common order with punctuation' do
+        expect(doc['display_title_ss']).to eq 'The title : a subtitle. Vol. 1, Supplement'
       end
 
       # unlike full_title_tenim, the sort title puts the parts in the common order
@@ -237,16 +237,16 @@ RSpec.describe Indexing::Indexers::DescriptiveMetadataIndexer do
         expect(doc['main_title_tenim']).to eq ['A Title']
       end
 
-      it 'full_title_tenim is reconstructed value in occurrence order withOUT punctuation' do
-        expect(doc['full_title_tenim']).to eq ['Series 1 A Title']
+      it 'full_title_tenim is reconstructed value in common order with punctuation' do
+        expect(doc['full_title_tenim']).to eq ['A Title. Series 1']
       end
 
       it 'additional_titles_tenim is nil' do
         expect(doc['additional_titles_tenim']).to be_nil
       end
 
-      it 'display_title_ss is reconstructed value in occurrence order with punctuation added' do
-        expect(doc['display_title_ss']).to eq 'Series 1. A Title'
+      it 'display_title_ss is reconstructed value in common order with punctuation added' do
+        expect(doc['display_title_ss']).to eq 'A Title. Series 1'
       end
 
       # unlike display_title_ss, the sort title leads with the main title, so the
@@ -284,26 +284,22 @@ RSpec.describe Indexing::Indexers::DescriptiveMetadataIndexer do
         }
       end
 
-      # Omit author name when uniform title is preferred title for display
-
       it 'main_title_tenim is value of the only title without associated name note' do
         expect(doc['main_title_tenim']).to eq ['Title']
       end
 
-      it 'full_title_tenim is value of the only title without associated name note' do
-        expect(doc['full_title_tenim']).to eq ['Title']
+      it 'full_title_tenim is the only title, prefixed by the associated name' do
+        expect(doc['full_title_tenim']).to eq ['Author, An. Title']
       end
 
       it 'additional_titles_tenim is nil' do
         expect(doc['additional_titles_tenim']).to be_nil
       end
 
-      it 'display_title_ss is value of the only title without associated name note' do
-        expect(doc['display_title_ss']).to eq 'Title'
+      it 'display_title_ss is the only title, prefixed by the associated name' do
+        expect(doc['display_title_ss']).to eq 'Author, An. Title'
       end
 
-      # the title sorts under its own value rather than last, but note that cocina-display
-      # includes the associated name in the sort title while display_title_ss omits it
       it 'sort_title_ssidv is the only title, prefixed by the associated name' do
         expect(doc['sort_title_ssidv']).to eq 'author an title'
       end
@@ -327,22 +323,21 @@ RSpec.describe Indexing::Indexers::DescriptiveMetadataIndexer do
         ]
       end
 
-      # strip one or more instances of .,;:/\ plus whitespace at beginning or end of string
-
+      # cocina-display keeps punctuation within individual values
       it 'main_title_tenim is main title only' do
-        expect(doc['main_title_tenim']).to eq ['Title']
+        expect(doc['main_title_tenim']).to eq ['Title.']
       end
 
-      it 'full_title_tenim is reconstructed value withOUT punctuation' do
-        expect(doc['full_title_tenim']).to eq ['Title subtitle']
+      it 'full_title_tenim is reconstructed value' do
+        expect(doc['full_title_tenim']).to eq ['Title. : :subtitle ']
       end
 
       it 'additional_titles_tenim is value(s) is nil' do
         expect(doc['additional_titles_tenim']).to be_nil
       end
 
-      it 'display_title_ss is reconstructed value with adjusted punctuation' do
-        expect(doc['display_title_ss']).to eq 'Title : subtitle'
+      it 'display_title_ss is reconstructed value with trailing punctuation removed' do
+        expect(doc['display_title_ss']).to eq 'Title. : :subtitle '
       end
 
       it 'sort_title_ssidv drops the punctuation and collapses the resulting whitespace' do

@@ -130,7 +130,7 @@ module Catalog
         next unless PublicMetadataReleaseTagService.released_to_searchworks?(cocina_object: collection)
 
         catalog_link = collection.identification&.catalogLinks&.find { |link| link.catalog == catalog }
-        label = CocinaDisplayRecordBuilder.build(collection).primary_title.to_s
+        label = CocinaDisplayRecordBuilder.display_title(collection)
         collection_info << { code: 'x',
                              value: "collection:#{collection.externalIdentifier.delete_prefix('druid:')}:" \
                                     "#{catalog_link&.catalogRecordId}:#{label}" }

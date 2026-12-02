@@ -23,4 +23,15 @@ RSpec.describe CocinaDisplayRecordBuilder do
       expect(record.cocina_doc).not_to have_key('structural')
     end
   end
+
+  describe '.display_title' do
+    let(:collection) { build(:collection) }
+    let(:cocina) do
+      collection.new(description: collection.description.new(title: [{ value: 'Uniform', type: 'uniform' }]))
+    end
+
+    it 'falls back to the first title when none is primary or untyped' do
+      expect(described_class.display_title(cocina)).to eq 'Uniform'
+    end
+  end
 end

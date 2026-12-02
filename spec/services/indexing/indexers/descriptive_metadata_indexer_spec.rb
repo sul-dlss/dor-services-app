@@ -416,7 +416,7 @@ RSpec.describe Indexing::Indexers::DescriptiveMetadataIndexer do
         'contributor_text_nostem_im' => ['George, Henry, 1839-1897', 'George, Henry, 1862-1916', 'George, Bush',
                                          'Wiles, Simon'],
         'main_title_tenim' => ['The complete works of Henry George'],
-        'full_title_tenim' => ['The complete works of Henry George Part 1'],
+        'full_title_tenim' => ['The complete works of Henry George. Part 1'],
         # 'additional_titles_tenim' => '', # not populated by the example; see indexer_spec instead
         'display_title_ss' => 'The complete works of Henry George. Part 1',
         'sort_title_ssidv' => 'complete works of henry george part 1',
@@ -491,12 +491,12 @@ RSpec.describe Indexing::Indexers::DescriptiveMetadataIndexer do
           'descriptive_teiv' => all_search_text,
           'descriptive_text_nostem_i' => all_search_text,
           'main_title_tenim' => ['Toldot ha-Yehudim be-artsot ha-Islam', 'תולדות היהודים בארצות האיסלאם'],
-          'full_title_tenim' => ['Toldot ha-Yehudim be-artsot ha-Islam ha-ʻet ha-ḥadashah-ʻad emtsaʻ ha-meʼah ha-19 ' \
-                                 'Part 1',
-                                 'תולדות היהודים בארצות האיסלאם העת החדשה עד אמצע המאה ה־19 Part 1'],
+          'full_title_tenim' => ['Toldot ha-Yehudim be-artsot ha-Islam : ha-ʻet ha-ḥadashah-ʻad emtsaʻ ha-meʼah ' \
+                                 'ha-19. Part 1',
+                                 'תולדות היהודים בארצות האיסלאם : העת החדשה עד אמצע המאה ה־19. Part 1'],
           'additional_titles_tenim' => ['History of the Jews in the Islamic countries'],
           'display_title_ss' =>
-            'Toldot ha-Yehudim be-artsot ha-Islam : ha-ʻet ha-ḥadashah-ʻad emtsaʻ ha-meʼah ha-19, Part 1',
+            'Toldot ha-Yehudim be-artsot ha-Islam : ha-ʻet ha-ḥadashah-ʻad emtsaʻ ha-meʼah ha-19. Part 1',
           'sort_title_ssidv' =>
             'toldot hayehudim beartsot haislam haʻet haḥadashahʻad emtsa hameʼah ha19 part 1'.unicode_normalize(:nfd),
           'format_ssimdv' => [

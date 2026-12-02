@@ -158,7 +158,7 @@ class UpdateObjectService
   end
 
   def title_for(cocina)
-    CocinaDisplayRecordBuilder.build(cocina).primary_title.to_s
+    CocinaDisplayRecordBuilder.display_title(cocina)
   end
 
   def persist! # rubocop:disable Metrics/MethodLength, Metrics/AbcSize

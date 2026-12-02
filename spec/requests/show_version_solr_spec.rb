@@ -38,7 +38,7 @@ RSpec.describe 'Show solr for an object version' do
 
         expect(response).to have_http_status(:ok)
         expect(response.parsed_body).to include(id: object.external_identifier)
-        expect(response.parsed_body).to include(display_title_ss: 'Test Object', subject_topic_tesim: ['Maps'])
+        expect(response.parsed_body).to include(display_title_ss: 'Аԥышәара DRO', subject_topic_tesim: ['Maps'])
       end
     end
 
@@ -49,7 +49,7 @@ RSpec.describe 'Show solr for an object version' do
 
         expect(response).to have_http_status(:ok)
         expect(response.parsed_body).to include(id: object.external_identifier)
-        expect(response.parsed_body).to include(display_title_ss: 'Test Object')
+        expect(response.parsed_body).to include(display_title_ss: 'Аԥышәара DRO')
       end
     end
   end

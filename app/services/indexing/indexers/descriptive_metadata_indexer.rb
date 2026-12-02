@@ -86,27 +86,32 @@ module Indexing
       end
 
       def main_title
-        cocina_display_record.all_titles.reject { it.type == 'alternative' }.map(&:short_title)
+        title_values.map(&:short_title)
       end
 
       def full_title
-        cocina_display_record.all_titles.reject { it.type == 'alternative' }.map(&:full_title)
+        title_values.map(&:display_title)
       end
 
       def additional_titles
-        cocina_display_record.all_titles.reject { it.type.nil? }.map(&:short_title)
+        (cocina_display_record.all_titles - [title]).flat_map(&:parallel_values).map(&:short_title)
       end
 
       def display_title
-        cocina_display_record.primary_title.to_s
+        title&.display_title
       end
 
-      # cocina-display only considers a title primary if it is marked primary or is untyped, so
-      # fall back to the first title the way display_title does. Otherwise a record whose only
-      # title is typed (e.g. uniform) would sort last despite having a title to display.
       def sort_title
-        title = cocina_display_record.primary_title || cocina_display_record.all_titles.first
-        title.sort_title.downcase
+        title&.sort_title&.downcase
+      end
+
+      def title
+        @title ||= CocinaDisplayRecordBuilder.title(cocina_display_record)
+      end
+
+      # All parallel values (e.g., transliterations) of the title.
+      def title_values
+        Array(title&.parallel_values)
       end
 
       def format

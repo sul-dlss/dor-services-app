@@ -9,6 +9,19 @@ class CocinaDisplayRecordBuilder
     new(cocina).build
   end
 
+  # cocina-display only considers a title primary if it is marked primary or is untyped,
+  # so fall back to the first title (e.g., when the only title is uniform).
+  # @param record [CocinaDisplay::CocinaRecord]
+  # @return [CocinaDisplay::Titles::Title, nil]
+  def self.title(record)
+    record.primary_title || record.all_titles.first
+  end
+
+  # @return [String, nil] the display title, for use as a label
+  def self.display_title(cocina)
+    title(build(cocina))&.display_title
+  end
+
   def initialize(cocina)
     @cocina = cocina
   end

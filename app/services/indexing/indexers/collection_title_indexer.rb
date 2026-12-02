@@ -27,7 +27,7 @@ module Indexing
       # memoize an array of collection titles and druids, so we can iterate over them for different fields
       def titled_collections
         @titled_collections ||= parent_collections.filter_map do |collection_obj|
-          title = CocinaDisplayRecordBuilder.build(collection_obj).primary_title.to_s
+          title = CocinaDisplayRecordBuilder.display_title(collection_obj)
           [title, collection_obj.externalIdentifier] if title.present?
         end
       end

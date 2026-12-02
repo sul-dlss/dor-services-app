@@ -77,7 +77,7 @@ module Indexing
       def title_for(druid)
         @@title_hash[druid] ||= begin
           object = CocinaObjectStore.find(druid)
-          CocinaDisplayRecordBuilder.build(object).primary_title.to_s
+          CocinaDisplayRecordBuilder.display_title(object)
         rescue CocinaObjectStore::CocinaObjectStoreError
           Honeybadger.notify("Bad association found on #{cocina.externalIdentifier}. #{druid} could not be found")
           druid
