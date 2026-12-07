@@ -6,7 +6,7 @@
 # DOR Services App
 
 This Ruby application provides a REST and GraphQL API for DOR Services.
-There is a [OAS 3.0 spec](http://spec.openapis.org/oas/v3.0.2) that documents the
+There is an [OAS 3.1 spec](https://spec.openapis.org/oas/v3.1.2) that documents the
 API in [openapi.yml](openapi.yml).  You can browse the generated documentation at [http://sul-dlss.github.io/dor-services-app/](http://sul-dlss.github.io/dor-services-app/)
 
 ## Authentication
