@@ -27,16 +27,16 @@ Ways content and metadata get into SDR. They all end up calling DSA (directly or
 | `sdr-client` | Ruby client and CLI for sdr-api. |
 | `wasapi_client` | Client for Archive-It WASAPI (used for web archive downloads). |
 
-## Repository (including Preservation)
+## Accessioning and Preservation
 
-The system of record (DOR), accessioning, and preservation.
+The system of record for objects (DSA for most metadata, Preservation for most files), plus accessioning.
 
 ### Applications
 
 | Repo | What it is |
 |---|---|
-| `dor-services-app` (DSA) | The core repository API: druid minting, Cocina object store, versioning, workflows (it absorbed `workflow-server-rails`), events, indexing to Argo's Solr, release, and publishing to purl-fetcher. Also talks to FOLIO (including barcode lookups), DataCite, Goobi, and ORCID/MaIS. |
-| `argo` | Staff admin and discovery UI for DOR: search, edit metadata, bulk actions, workflow and version management. |
+| `dor-services-app` (DSA) | The core SDR API: druid minting (it absorbed `suri-rails`), Cocina object store, versioning, workflows (it absorbed `workflow-server-rails`), events, indexing to Argo's Solr (it absorbed `dor-indexing-app`), release, and publishing to purl-fetcher. Also talks to FOLIO (including barcode lookups), DataCite, Goobi, and ORCID/MaIS. |
+| `argo` | Staff admin and discovery UI for SDR objects: search, edit metadata, bulk actions, workflow and version management. |
 | `argo-b3` | "Build Back Better" rewrite of Argo, in progress. |
 | `common-accessioning` | Robots (lyber-core/Sidekiq) for the accessioning workflows: assembly, technical metadata, shelving, publishing, preservation handoff, OCR, speech-to-text captioning. |
 | `gis-robot-suite` | Robots for GIS accessioning (extracting geo metadata, generating descriptive metadata and derivatives). |
@@ -68,18 +68,28 @@ The system of record (DOR), accessioning, and preservation.
 | `voids` | Form objects (fork of Blanks), used by argo-b3. |
 | `dlss-capistrano` | Shared Capistrano deployment tasks, used by nearly every SDR app. |
 
-## External (not part of SDR, but SDR talks to it)
+## Public access
 
-### Access: SDR publishes to these
+Public access to published objects. Managed by the access team; the other areas are managed by the infrastructure team.
+
+### Applications
 
 | Repo | What it is |
 |---|---|
 | `purl-fetcher` | API that receives published objects from SDR (Cocina, files to shelve, release tags) and announces changes to downstream indexers (SearchWorks, EarthWorks) over Kafka. |
-| `purl_fetcher-client` | Ruby client for purl-fetcher, used by DSA, common-accessioning, and Argo. |
-| `purl` | Public landing pages and embeds for published objects (`purl.stanford.edu/<druid>`). |
+| `purl` | PURL pages for published objects (`purl.stanford.edu/<druid>`). |
+| `sul-embed` | oEmbed service providing embeddable viewers for published objects, used by PURL pages and other web pages. |
 | `stacks` | Public file, image (IIIF), and media delivery for shelved content. |
 | `sdr-metrics-api` | Tracks and queries public usage metrics (views, downloads) for published SDR objects. |
 | `was-pywb` | Configuration for Stanford's pywb (Wayback) replay of web archives. |
+
+### Client libraries
+
+| Repo | What it is |
+|---|---|
+| `purl_fetcher-client` | Ruby client for purl-fetcher, used by DSA, common-accessioning, and Argo. |
+
+## External (not part of SDR, but SDR talks to it)
 
 ### External services
 
@@ -103,7 +113,10 @@ The system of record (DOR), accessioning, and preservation.
 | Repo | Replaced by |
 |---|---|
 | `workflow-server-rails` (archived) | Workflow endpoints in DSA |
+| `suri-rails` | Druid minting in DSA |
+| `dor-indexing-app` | Indexing in DSA |
 | `dor-workflow-client` (archived) | `dor-services-client` workflow methods |
+| `hydrus` (archived) | `happy-heron` (H2), later `hungry-hungry-hippo` (H3) |
 | `happy-heron` (H2) | `hungry-hungry-hippo` (H3) |
 | `hydra_etd` (archived) | `heracles-etd` |
 | `wasapi-downloader` (archived, Java) | `wasapi_client` / was-registrar-app |
