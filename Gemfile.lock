@@ -1,7 +1,7 @@
 GEM
   remote: https://gems.contribsys.com/
   specs:
-    sidekiq-pro (8.1.6)
+    sidekiq-pro (8.1.7)
       sidekiq (>= 8.1.0, < 9)
 
 GEM
@@ -134,7 +134,7 @@ GEM
       super_diff
       thor
       zeitwerk (~> 2.1)
-    cocina_display (2.14.0)
+    cocina_display (2.15.0)
       activesupport (>= 7)
       edtf (~> 3.2)
       geo_coord (~> 0.2)
@@ -150,7 +150,7 @@ GEM
     crack (1.0.1)
       bigdecimal
       rexml
-    crass (1.0.8)
+    crass (1.0.9)
     csv (3.3.7)
     datacite (0.8.7)
       activesupport
@@ -180,7 +180,7 @@ GEM
       capistrano-shared_configs
       ed25519
     domain_name (0.7.20261117)
-    dor-services-client (15.72.0)
+    dor-services-client (15.73.0)
       activesupport (>= 7.0.0)
       cocina-models (~> 0.133.0)
       deprecation
@@ -224,8 +224,8 @@ GEM
       nokogiri (>= 1.4.3)
     erb (6.0.7)
     erubi (1.13.1)
-    factory_bot (6.6.0)
-      activesupport (>= 6.1.0)
+    factory_bot (6.7.0)
+      activesupport (>= 7.0.0)
     factory_bot_rails (6.5.1)
       factory_bot (~> 6.5)
       railties (>= 6.1.0)
@@ -251,7 +251,7 @@ GEM
       ostruct
       zeitwerk
     geo_coord (0.2.0)
-    globalid (1.4.0)
+    globalid (1.5.0)
       activesupport (>= 6.1)
     graphiql-rails (1.10.5)
       railties
@@ -292,18 +292,18 @@ GEM
       json_schemer (~> 2.5)
       railties (~> 8.0)
       zeitwerk
-    jsonschema_rs (0.63.1)
+    jsonschema_rs (0.64.1)
       bigdecimal (>= 3.1, < 5)
       rb_sys (~> 0.9.130)
-    jsonschema_rs (0.63.1-aarch64-linux)
+    jsonschema_rs (0.64.1-aarch64-linux)
       bigdecimal (>= 3.1, < 5)
-    jsonschema_rs (0.63.1-arm64-darwin)
+    jsonschema_rs (0.64.1-arm64-darwin)
       bigdecimal (>= 3.1, < 5)
-    jsonschema_rs (0.63.1-x86_64-darwin)
+    jsonschema_rs (0.64.1-x86_64-darwin)
       bigdecimal (>= 3.1, < 5)
-    jsonschema_rs (0.63.1-x86_64-linux)
+    jsonschema_rs (0.64.1-x86_64-linux)
       bigdecimal (>= 3.1, < 5)
-    jwt (3.3.1)
+    jwt (3.4.0)
       base64
     language_server-protocol (3.17.0.6)
     lint_roller (1.1.0)
@@ -410,11 +410,11 @@ GEM
       racc
     patience_diff (1.2.0)
       optimist (~> 3.0)
-    pg (1.7.0)
-    pg (1.7.0-aarch64-linux)
-    pg (1.7.0-arm64-darwin)
-    pg (1.7.0-x86_64-darwin)
-    pg (1.7.0-x86_64-linux)
+    pg (1.7.1)
+    pg (1.7.1-aarch64-linux)
+    pg (1.7.1-arm64-darwin)
+    pg (1.7.1-x86_64-darwin)
+    pg (1.7.1-x86_64-linux)
     pp (0.6.4)
       prettyprint
     preservation-client (8.1.0)
@@ -433,8 +433,8 @@ GEM
       actionpack (>= 7.0.0)
       activesupport (>= 7.0.0)
       rack
-    public_suffix (7.0.5)
-    puma (8.1.3)
+    public_suffix (7.1.0)
+    puma (8.1.4)
       nio4r (~> 2.0)
     purl_fetcher-client (3.2.1)
       activesupport
@@ -498,7 +498,7 @@ GEM
       prism (>= 1.6.0)
       rbs (>= 4.0.0)
       tsort
-    redis (6.1.0)
+    redis (6.1.1)
       redis-client (= 0.31.0)
     redis-client (0.31.0)
       connection_pool
@@ -508,7 +508,7 @@ GEM
     request_store (1.7.0)
       rack (>= 1.4)
     retries (0.0.5)
-    rexml (3.4.4)
+    rexml (3.4.5)
     rsolr (3.0.0)
       builder (>= 2.1.2)
       faraday (>= 1.0, < 3)
@@ -567,10 +567,9 @@ GEM
       rack (>= 1.1)
       rubocop (>= 1.89.0, < 2.0)
       rubocop-ast (>= 1.44.0, < 2.0)
-    rubocop-rspec (3.10.2)
+    rubocop-rspec (3.11.0)
       lint_roller (~> 1.1)
-      regexp_parser (>= 2.0)
-      rubocop (~> 1.86, >= 1.86.2)
+      rubocop (~> 1.92)
     rubocop-rspec_rails (2.33.0)
       lint_roller (~> 1.1)
       rubocop (~> 1.89)
@@ -580,7 +579,7 @@ GEM
     securerandom (0.4.1)
     serverengine (2.1.1)
       sigdump (~> 0.2.2)
-    sidekiq (8.1.7)
+    sidekiq (8.1.8)
       connection_pool (>= 3.0.0)
       json (>= 2.16.0)
       logger (>= 1.7.0)
@@ -642,11 +641,12 @@ GEM
     useragent (0.16.11)
     uuidtools (3.0.0)
     version_gem (1.1.17)
-    webmock (3.41.0)
+    webmock (4.4.0)
       addressable (>= 2.8.0)
-      crack (>= 0.3.2)
+      crack (>= 0.4.6)
+      diff-lcs (~> 1.3)
       hashdiff (>= 0.4.0, < 2.0.0)
-    websocket-driver (0.9.0)
+    websocket-driver (0.9.2)
       base64
       websocket-extensions (>= 0.2.0)
     websocket-extensions (0.3.0)
