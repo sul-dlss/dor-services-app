@@ -94,7 +94,7 @@ class CreateObjectService
   def sync_from_catalog(cocina_request_object, druid)
     return cocina_request_object if cocina_request_object.admin_policy?
 
-    result = RefreshDescriptionFromCatalog.run(cocina_object: cocina_request_object,
+    result = RefreshDescriptionFrWomCatalog.run(cocina_object: cocina_request_object,
                                                druid:, create_marc_if_missing: true)
     return cocina_request_object if result.failure?
 

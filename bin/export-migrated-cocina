@@ -1,0 +1,164 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+# Exports the head version of objects before and after applying a migrator, without persisting, versioning or
+# publishing anything. Produces a pair of JSONL (zstd compressed) files with one cocina object per line, in the
+# same format as bin/export-cocina-head-versions, plus a CSV report of migration statuses.
+#
+# Because both files are written from the same read of the database, they can be compared record-by-record
+# (e.g., by rendering each through cocina_display) without drift from objects changed in the meantime.
+#
+# If the migration is for a new cocina-models schema, run this with that version of cocina-models (adjust the
+# Gemfile, as for bin/validate-cocina) so that migrated objects are validated against it.
+
+require_relative '../config/environment'
+require 'csv'
+require 'optparse'
+require 'tty-progressbar'
+require 'tmpdir'
+require 'fileutils'
+
+BATCH_SIZE = 1000
+
+options = { processes: 4, output_dir: '.', all: false }
+parser = OptionParser.new do |option_parser|
+  option_parser.banner = 'Usage: bin/export-migrated-cocina MIGRATION_CLASS [options]'
+  option_parser.on('-pPROCESSES', '--processes PROCESSES', Integer,
+                   "Number of processes. Default is #{options[:processes]}.")
+  option_parser.on('-sSAMPLE', '--sample SAMPLE', Integer, 'Sample size, otherwise all objects.')
+  option_parser.on('-fFILE', '--file FILE', String,
+                   'CSV or text file with druids in the first column (header optional), otherwise all objects.')
+  option_parser.on('-oOUTPUT_DIR', '--output-dir OUTPUT_DIR', String,
+                   'Directory to write output files. Default is current directory.') do |dir|
+    options[:output_dir] = dir
+  end
+  option_parser.on('-a', '--all',
+                   'Export all objects, including those the migration does not change. ' \
+                   'Default is to export only changed objects.')
+  option_parser.on('-h', '--help', 'Displays help.') do
+    puts option_parser
+    exit
+  end
+end
+
+parser.parse!(into: options)
+
+if ARGV.empty?
+  puts 'You must provide a migration class'
+  puts parser
+  exit 1
+end
+
+migrator_class = ARGV.shift.constantize
+abort("Error: #{migrator_class} is not a subclass of Migrators::Base") unless migrator_class < Migrators::Base
+abort("Error: file '#{options[:file]}' not found") if options[:file] && !File.file?(options[:file])
+
+# how many druids to process as a single advance unit of the progress bar
+def num_for_progress_advance(count)
+  return 1 if count < 100
+
+  count / 100
+end
+
+def tty_progress_bar(count)
+  TTY::ProgressBar.new(
+    'Exporting [:bar] (:percent (:current/:total), rate: :rate/s, mean rate: :mean_rate/s, :elapsed total, ' \
+    'ETA: :eta_time)',
+    bar_format: :box,
+    advance: num_for_progress_advance(count),
+    total: count
+  )
+end
+
+def druids_from_file(file)
+  CSV.foreach(file).filter_map do |row|
+    druid = row.first&.strip # assume druid is in the first column
+    next if druid.blank? || druid.casecmp?('druid') # skip header row if exists
+
+    druid.start_with?('druid:') ? druid : "druid:#{druid}"
+  end.uniq
+end
+
+def repository_object_ids(sample_size, file)
+  scope = RepositoryObject
+  scope = scope.where(external_identifier: druids_from_file(file)) if file
+  scope = scope.limit(sample_size) if sample_size
+  scope.ids
+end
+
+# Each worker process writes its own original, migrated and report files.
+# @return [Hash] paths to the worker's files and status counts for the batch
+def export_batch(migrator_class, obj_ids, temp_dir, all)
+  worker = format('%02d', Parallel.worker_number)
+  @files ||= {
+    original: File.open(File.join(temp_dir, "original-#{worker}.jsonl"), 'w'),
+    migrated: File.open(File.join(temp_dir, "migrated-#{worker}.jsonl"), 'w'),
+    report: CSV.open(File.join(temp_dir, "report-#{worker}.csv"), 'w')
+  }
+  statuses = Hash.new(0)
+  RepositoryObject.includes(:head_version, :last_closed_version, :opened_version).where(id: obj_ids)
+                  .find_each do |repository_object|
+    result = Migrators::MigrationPreview.call(migrator_class:, repository_object:)
+    statuses[result.status] += 1
+    @files[:report] << result.to_csv_row unless result.status == 'UNCHANGED'
+    next unless result.original && result.migrated && (all || result.changed?)
+
+    original_json, migrated_json = result.json_pair
+    @files[:original].write("#{original_json}\n")
+    @files[:migrated].write("#{migrated_json}\n")
+  end
+  @files.each_value(&:flush)
+  statuses
+end
+
+def export(migrator_class, obj_ids, processes, temp_dir, all)
+  progress_bar = tty_progress_bar(obj_ids.size)
+  progress_bar.start
+
+  batch_statuses = Parallel.map(obj_ids.each_slice(BATCH_SIZE),
+                                in_processes: processes,
+                                finish: ->(slice_obj_ids, _, _) { progress_bar.advance(slice_obj_ids.size) }) do |ids|
+    export_batch(migrator_class, ids, temp_dir, all)
+  end
+  batch_statuses.inject(Hash.new(0)) { |totals, statuses| totals.merge(statuses) { |_, a, b| a + b } }
+end
+
+def compress(temp_dir, kind, path)
+  files = Dir.glob("#{temp_dir}/#{kind}-*.jsonl")
+  system("cat /dev/null #{files.join(' ')} | zstd -q -T4 -f --no-progress -o #{path}", exception: true)
+end
+
+def consolidate_reports(temp_dir, path)
+  CSV.open(path, 'w') do |writer|
+    writer << Migrators::MigrationPreview::CSV_HEADERS
+    Dir.glob("#{temp_dir}/report-*.csv").each do |report|
+      CSV.foreach(report) { |row| writer << row }
+    end
+  end
+end
+
+env = Honeybadger.config[:env]
+prefix = "#{migrator_class.name.demodulize.underscore.dasherize}-#{env}-#{Time.zone.today.iso8601}"
+output_dir = options[:output_dir]
+temp_dir = Dir.mktmpdir('export-migrated-cocina')
+begin
+  obj_ids = repository_object_ids(options[:sample], options[:file])
+  abort('No matching objects found') if obj_ids.empty?
+
+  statuses = export(migrator_class, obj_ids, options[:processes], temp_dir, options[:all])
+
+  original_path = File.join(output_dir, "cocina-original-#{prefix}.jsonl.zst")
+  migrated_path = File.join(output_dir, "cocina-migrated-#{prefix}.jsonl.zst")
+  report_path = File.join(output_dir, "export-migrated-cocina-#{prefix}.csv")
+  puts "\nCompressing ..."
+  compress(temp_dir, 'original', original_path)
+  compress(temp_dir, 'migrated', migrated_path)
+  consolidate_reports(temp_dir, report_path)
+
+  puts "Status counts: #{statuses.sort.to_h.inspect}"
+  puts "Original objects written to #{original_path}"
+  puts "Migrated objects written to #{migrated_path}"
+  puts "Report (all statuses except UNCHANGED) written to #{report_path}"
+ensure
+  FileUtils.rm_rf(temp_dir)
+end
