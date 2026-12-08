@@ -42,7 +42,8 @@ class ApplicationController < ActionController::API
     @openapi_validator ||= JSONSchemer::Rails::OpenApiValidator.new(request, ref_resolver:)
   end
 
-  # Resolves the cocina-models copy of openapi.yml
+  # Resolves any cocina-models URL in openapi.yml to the schema.json in the installed
+  # cocina-models gem. The rest of the URL (branch or tag) is ignored.
   def ref_resolver
     @ref_resolver ||= proc { |url|
       raise "Unknown Reference #{url}" unless url.to_s.starts_with? 'https://raw.githubusercontent.com/sul-dlss/cocina-models'

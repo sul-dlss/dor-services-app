@@ -14,7 +14,6 @@ AllCops:
     - 'bin/console'
     - 'bin/rails'
     - 'bin/rake'
-    - 'docs/**/*'
     - 'db/migrate/**'
     - 'db/schema.rb'
     - 'log/**/*'
