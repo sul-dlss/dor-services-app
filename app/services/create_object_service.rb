@@ -22,11 +22,11 @@ class CreateObjectService
   # @raise [Catalog::MarcService::CatalogResponseError] if other error occurred refreshing
   #   descMetadata from catalog source
   # @raise [Cocina::ValidationError] raised when validation of the Cocina object fails.
-  def self.create(cocina_request_object, assign_doi: false, who: nil, id_minter: -> { SuriService.mint_id })
+  def self.create(cocina_request_object, assign_doi: false, who: nil, id_minter: -> { DruidMinter.mint })
     new(id_minter:).create(cocina_request_object, assign_doi:, who:)
   end
 
-  def initialize(id_minter: -> { SuriService.mint_id })
+  def initialize(id_minter: -> { DruidMinter.mint })
     @id_minter = id_minter
   end
 

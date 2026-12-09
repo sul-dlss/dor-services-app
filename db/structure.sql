@@ -151,6 +151,16 @@ ALTER SEQUENCE public.events_id_seq OWNED BY public.events.id;
 
 
 --
+-- Name: minted_druids; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.minted_druids (
+    druid character varying NOT NULL,
+    created_at timestamp(6) without time zone NOT NULL
+);
+
+
+--
 -- Name: orcid_works; Type: TABLE; Schema: public; Owner: -
 --
 
@@ -468,6 +478,14 @@ ALTER TABLE ONLY public.events
 
 
 --
+-- Name: minted_druids minted_druids_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.minted_druids
+    ADD CONSTRAINT minted_druids_pkey PRIMARY KEY (druid);
+
+
+--
 -- Name: orcid_works orcid_works_pkey; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -725,6 +743,7 @@ ALTER TABLE ONLY public.repository_objects
 SET search_path TO "$user", public;
 
 INSERT INTO "schema_migrations" (version) VALUES
+('20261209120000'),
 ('20260729194939'),
 ('20260710111258'),
 ('20260218154641'),

@@ -19,7 +19,7 @@ RSpec.describe 'Create object' do
   let(:marc_service) { instance_double(Catalog::MarcService) }
 
   before do
-    allow(SuriService).to receive(:mint_id).and_return(druid)
+    allow(DruidMinter).to receive(:mint).and_return(druid)
     allow(Catalog::MarcService).to receive(:new).and_return(marc_service)
 
     allow(Indexer).to receive(:reindex)

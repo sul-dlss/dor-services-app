@@ -6,6 +6,7 @@ enabled_features:
   datacite_update: false
   orcid_update: true
   refresh_folio_description_on_update: false
+  local_druid_minting: false
 
 # Ur Admin Policy
 ur_admin_policy:
