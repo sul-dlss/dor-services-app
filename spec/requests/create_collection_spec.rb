@@ -11,7 +11,7 @@ RSpec.describe 'Create object' do
   let(:druid) { 'druid:gg777gg7777' }
 
   before do
-    allow(SuriService).to receive(:mint_id).and_return(druid)
+    allow(DruidMinter).to receive(:mint).and_return(druid)
     allow_any_instance_of(CocinaObjectStore).to receive(:find) # rubocop:disable RSpec/AnyInstance
       .with('druid:dd999df4567').and_return(minimal_cocina_admin_policy)
     allow(Indexer).to receive(:reindex)

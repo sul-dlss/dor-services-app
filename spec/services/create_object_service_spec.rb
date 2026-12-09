@@ -20,7 +20,7 @@ RSpec.describe CreateObjectService do
       allow(Indexer).to receive(:reindex)
       allow(store).to receive(:merge_access_for).and_return(requested_cocina_object)
       allow(store).to receive(:add_project_tag)
-      allow(SuriService).to receive(:mint_id).and_return(druid)
+      allow(DruidMinter).to receive(:mint).and_return(druid)
       allow(EventFactory).to receive(:create)
       allow(Catalog::MarcService).to receive(:new).and_return(marc_service)
     end
