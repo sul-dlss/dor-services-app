@@ -1,6 +1,17 @@
 openapi: 3.1.2
+# Refs to https://raw.githubusercontent.com/sul-dlss/cocina-models/... are not fetched.
+# ApplicationController#ref_resolver resolves them against the schema.json in the
+# installed cocina-models gem, so validation uses the version in Gemfile.lock.
+# The URLs point at main so they open a real file and the API docs (docs/index.html)
+# can render them.
 info:
-  description: Backend API for the Stanford Digital Repository
+  description: |-
+    Backend API for the Stanford Digital Repository
+
+    Cocina models (DRO, Collection, AdminPolicy and the rest) are shown from the
+    [cocina-models](https://github.com/sul-dlss/cocina-models) `main` branch. The
+    API validates requests against the cocina-models version it has installed,
+    which may be older.
   version: 1.0.0
   title: DOR Services API
   license:
@@ -56,7 +67,7 @@ paths:
         - events
       summary: Return a list of the valid event types
       description: ""
-      operationId: "event_types#index"
+      operationId: "event_types_index"
       responses:
         "200":
           description: OK
@@ -72,7 +83,7 @@ paths:
         - jobs
       summary: View results of a background job
       description: Used to allow the application run long-running processes out of the request/response cycle
-      operationId: "background_job_results#show"
+      operationId: "background_job_results_show"
       responses:
         "200":
           description: The background job has completed
@@ -105,7 +116,7 @@ paths:
         - objects
       summary: Create a virtual object.
       description: Combines a virtual_object object with constituent objects to create an object like an Atlas (composed of several images)
-      operationId: "virtual_objects#create"
+      operationId: "virtual_objects_create"
       responses:
         "201":
           description: Virtual merge action started
@@ -134,7 +145,7 @@ paths:
         - objects
       summary: Publish object to PURL
       description: ""
-      operationId: "objects#publish"
+      operationId: "objects_publish"
       responses:
         "201":
           description: Publishing action started
@@ -150,7 +161,7 @@ paths:
           description: ID of object
           required: true
           schema:
-            $ref: "https://raw.githubusercontent.com/sul-dlss/cocina-models/refs/tags/v0.113.0/schema.json#/$defs/Druid"
+            $ref: "https://raw.githubusercontent.com/sul-dlss/cocina-models/refs/heads/main/schema.json#/$defs/Druid"
         - name: lane-id
           in: query
           schema:
@@ -161,7 +172,7 @@ paths:
         - objects
       summary: Start an assembly workflow, optionally opening a version
       description: ""
-      operationId: "objects#accession"
+      operationId: "objects_accession"
       responses:
         "201":
           description: Workflow started
@@ -173,7 +184,7 @@ paths:
           description: ID of object
           required: true
           schema:
-            $ref: "https://raw.githubusercontent.com/sul-dlss/cocina-models/refs/tags/v0.113.0/schema.json#/$defs/Druid"
+            $ref: "https://raw.githubusercontent.com/sul-dlss/cocina-models/refs/heads/main/schema.json#/$defs/Druid"
         - name: workflow
           in: query
           description: which workflow should be started
@@ -204,7 +215,7 @@ paths:
         - integrations
       summary: Reindex the object in Solr
       description: ""
-      operationId: "objects#reindex"
+      operationId: "objects_reindex"
       responses:
         "204":
           description: OK
@@ -214,21 +225,21 @@ paths:
           description: ID of object
           required: true
           schema:
-            $ref: "https://raw.githubusercontent.com/sul-dlss/cocina-models/refs/tags/v0.113.0/schema.json#/$defs/Druid"
+            $ref: "https://raw.githubusercontent.com/sul-dlss/cocina-models/refs/heads/main/schema.json#/$defs/Druid"
   "/v1/objects/{id}/indexable":
     post:
       tags:
         - integrations
       summary: Validate the object for indexing in Solr without actually indexing it
       description: ""
-      operationId: "objects#indexable"
+      operationId: "objects_indexable"
       parameters:
         - name: id
           in: path
           description: ID of object
           required: true
           schema:
-            $ref: "https://raw.githubusercontent.com/sul-dlss/cocina-models/refs/tags/v0.113.0/schema.json#/$defs/Druid"
+            $ref: "https://raw.githubusercontent.com/sul-dlss/cocina-models/refs/heads/main/schema.json#/$defs/Druid"
       requestBody:
         required: true
         content:
@@ -236,12 +247,12 @@ paths:
             # Note that additionalProperties needs to be set to true to allow id parameter.
             schema:
               oneOf:
-                - $ref: "https://raw.githubusercontent.com/sul-dlss/cocina-models/refs/tags/v0.113.0/schema.json#/$defs/DRO"
-                - $ref: "https://raw.githubusercontent.com/sul-dlss/cocina-models/refs/tags/v0.113.0/schema.json#/$defs/DROWithMetadata"
-                - $ref: "https://raw.githubusercontent.com/sul-dlss/cocina-models/refs/tags/v0.113.0/schema.json#/$defs/Collection"
-                - $ref: "https://raw.githubusercontent.com/sul-dlss/cocina-models/refs/tags/v0.113.0/schema.json#/$defs/CollectionWithMetadata"
-                - $ref: "https://raw.githubusercontent.com/sul-dlss/cocina-models/refs/tags/v0.113.0/schema.json#/$defs/AdminPolicy"
-                - $ref: "https://raw.githubusercontent.com/sul-dlss/cocina-models/refs/tags/v0.113.0/schema.json#/$defs/AdminPolicyWithMetadata"
+                - $ref: "https://raw.githubusercontent.com/sul-dlss/cocina-models/refs/heads/main/schema.json#/$defs/DRO"
+                - $ref: "https://raw.githubusercontent.com/sul-dlss/cocina-models/refs/heads/main/schema.json#/$defs/DROWithMetadata"
+                - $ref: "https://raw.githubusercontent.com/sul-dlss/cocina-models/refs/heads/main/schema.json#/$defs/Collection"
+                - $ref: "https://raw.githubusercontent.com/sul-dlss/cocina-models/refs/heads/main/schema.json#/$defs/CollectionWithMetadata"
+                - $ref: "https://raw.githubusercontent.com/sul-dlss/cocina-models/refs/heads/main/schema.json#/$defs/AdminPolicy"
+                - $ref: "https://raw.githubusercontent.com/sul-dlss/cocina-models/refs/heads/main/schema.json#/$defs/AdminPolicyWithMetadata"
       responses:
         "204":
           description: OK
@@ -259,7 +270,7 @@ paths:
         - tags
       summary: Show administrative tags for an object
       description: ""
-      operationId: "administrative_tags#show"
+      operationId: "administrative_tags_show"
       responses:
         "200":
           description: OK
@@ -275,13 +286,13 @@ paths:
           description: ID of object
           required: true
           schema:
-            $ref: "https://raw.githubusercontent.com/sul-dlss/cocina-models/refs/tags/v0.113.0/schema.json#/$defs/Druid"
+            $ref: "https://raw.githubusercontent.com/sul-dlss/cocina-models/refs/heads/main/schema.json#/$defs/Druid"
     post:
       tags:
         - tags
       summary: Create (or replace) one or more administrative tags
       description: ""
-      operationId: "administrative_tags#create"
+      operationId: "administrative_tags_create"
       responses:
         "201":
           description: Created
@@ -315,7 +326,7 @@ paths:
           description: ID of object
           required: true
           schema:
-            $ref: "https://raw.githubusercontent.com/sul-dlss/cocina-models/refs/tags/v0.113.0/schema.json#/$defs/Druid"
+            $ref: "https://raw.githubusercontent.com/sul-dlss/cocina-models/refs/heads/main/schema.json#/$defs/Druid"
       requestBody:
         description: one or more administrative tags for an object
         content:
@@ -339,7 +350,7 @@ paths:
         - tags
       summary: Search for existing tags
       description: "This is useful for doing autocomplete of tags in Argo"
-      operationId: "administrative_tags#search"
+      operationId: "administrative_tags_search"
       responses:
         "200":
           description: OK
@@ -362,7 +373,7 @@ paths:
         - tags
       summary: Delete an administrative tag for an object
       description: ""
-      operationId: "administrative_tags#destroy"
+      operationId: "administrative_tags_destroy"
       responses:
         "204":
           description: Deleted
@@ -384,7 +395,7 @@ paths:
           description: ID of object
           required: true
           schema:
-            $ref: "https://raw.githubusercontent.com/sul-dlss/cocina-models/refs/tags/v0.113.0/schema.json#/$defs/Druid"
+            $ref: "https://raw.githubusercontent.com/sul-dlss/cocina-models/refs/heads/main/schema.json#/$defs/Druid"
         - name: id
           in: path
           description: ID of tag to remove
@@ -396,7 +407,7 @@ paths:
         - tags
       summary: Update one administrative tag
       description: ""
-      operationId: "administrative_tags#update (PUT)"
+      operationId: "administrative_tags_update (PUT)"
       responses:
         "204":
           description: Updated
@@ -424,7 +435,7 @@ paths:
           description: ID of object
           required: true
           schema:
-            $ref: "https://raw.githubusercontent.com/sul-dlss/cocina-models/refs/tags/v0.113.0/schema.json#/$defs/Druid"
+            $ref: "https://raw.githubusercontent.com/sul-dlss/cocina-models/refs/heads/main/schema.json#/$defs/Druid"
         - name: id
           in: path
           description: ID of tag to replace
@@ -447,7 +458,7 @@ paths:
         - tags
       summary: Update one administrative tag
       description: ""
-      operationId: "administrative_tags#update (PATCH)"
+      operationId: "administrative_tags_update (PATCH)"
       responses:
         "204":
           description: Updated
@@ -467,7 +478,7 @@ paths:
           description: ID of object
           required: true
           schema:
-            $ref: "https://raw.githubusercontent.com/sul-dlss/cocina-models/refs/tags/v0.113.0/schema.json#/$defs/Druid"
+            $ref: "https://raw.githubusercontent.com/sul-dlss/cocina-models/refs/heads/main/schema.json#/$defs/Druid"
         - name: id
           in: path
           description: ID of tag to replace
@@ -491,7 +502,7 @@ paths:
         - objects
       summary: Applies the default values (copyright, use_statement, rights) from the admin policy
       description: ""
-      operationId: "admin_policy_defaults#apply"
+      operationId: "admin_policy_defaults_apply"
       responses:
         "200":
           description: OK
@@ -517,14 +528,14 @@ paths:
           description: ID of object
           required: true
           schema:
-            $ref: "https://raw.githubusercontent.com/sul-dlss/cocina-models/refs/tags/v0.113.0/schema.json#/$defs/Druid"
+            $ref: "https://raw.githubusercontent.com/sul-dlss/cocina-models/refs/heads/main/schema.json#/$defs/Druid"
   "/v1/objects/{id}/refresh_metadata":
     post:
       tags:
         - integrations
       summary: Update object metadata with marc from Symphony
       description: ""
-      operationId: "metadata_refresh#refresh_metadata"
+      operationId: "metadata_refresh_refresh_metadata"
       responses:
         "200":
           description: OK
@@ -552,7 +563,7 @@ paths:
           description: ID of object
           required: true
           schema:
-            $ref: "https://raw.githubusercontent.com/sul-dlss/cocina-models/refs/tags/v0.113.0/schema.json#/$defs/Druid"
+            $ref: "https://raw.githubusercontent.com/sul-dlss/cocina-models/refs/heads/main/schema.json#/$defs/Druid"
         - name: user_name
           in: query
           description: The sunetid of the person requesting the refresh
@@ -564,7 +575,7 @@ paths:
       tags:
         - release_tags
       summary: The release tag log for this object
-      operationId: "release_tags#index"
+      operationId: "release_tags_index"
       responses:
         "200":
           description: OK
@@ -586,7 +597,7 @@ paths:
           description: ID of object
           required: true
           schema:
-            $ref: "https://raw.githubusercontent.com/sul-dlss/cocina-models/refs/tags/v0.113.0/schema.json#/$defs/Druid"
+            $ref: "https://raw.githubusercontent.com/sul-dlss/cocina-models/refs/heads/main/schema.json#/$defs/Druid"
         - name: public
           in: query
           description: Return all of the tags that apply to this object, from the collection and directly applied
@@ -599,7 +610,7 @@ paths:
         - release_tags
       summary: Create a new release_tag for this object
       description: ""
-      operationId: "release_tag#create"
+      operationId: "release_tag_create"
       responses:
         "201":
           description: Created
@@ -609,7 +620,7 @@ paths:
           description: ID of object
           required: true
           schema:
-            $ref: "https://raw.githubusercontent.com/sul-dlss/cocina-models/refs/tags/v0.113.0/schema.json#/$defs/Druid"
+            $ref: "https://raw.githubusercontent.com/sul-dlss/cocina-models/refs/heads/main/schema.json#/$defs/Druid"
         - name: lane-id
           in: query
           schema:
@@ -626,7 +637,7 @@ paths:
         - objects
       summary: List the collections that an object belongs to
       description: ""
-      operationId: "queries#collections"
+      operationId: "queries_collections"
       responses:
         "200":
           description: OK
@@ -636,14 +647,14 @@ paths:
           description: ID of object
           required: true
           schema:
-            $ref: "https://raw.githubusercontent.com/sul-dlss/cocina-models/refs/tags/v0.113.0/schema.json#/$defs/Druid"
+            $ref: "https://raw.githubusercontent.com/sul-dlss/cocina-models/refs/heads/main/schema.json#/$defs/Druid"
   "/v1/objects/{object_id}/members":
     get:
       tags:
         - objects
       summary: List the members of this collection
       description: ""
-      operationId: "members#index"
+      operationId: "members_index"
       responses:
         "200":
           description: OK
@@ -658,7 +669,7 @@ paths:
                       type: object
                       properties:
                         externalIdentifier:
-                          $ref: "https://raw.githubusercontent.com/sul-dlss/cocina-models/refs/tags/v0.113.0/schema.json#/$defs/Druid"
+                          $ref: "https://raw.githubusercontent.com/sul-dlss/cocina-models/refs/heads/main/schema.json#/$defs/Druid"
                         version:
                           type: integer
       parameters:
@@ -667,13 +678,13 @@ paths:
           description: ID of object
           required: true
           schema:
-            $ref: "https://raw.githubusercontent.com/sul-dlss/cocina-models/refs/tags/v0.113.0/schema.json#/$defs/Druid"
+            $ref: "https://raw.githubusercontent.com/sul-dlss/cocina-models/refs/heads/main/schema.json#/$defs/Druid"
   "/v1/objects/{id}/solr":
     get:
       tags:
         - objects
       summary: Show solr document for head version
-      operationId: "objects#solr"
+      operationId: "objects_solr"
       responses:
         "200":
           description: OK
@@ -693,7 +704,7 @@ paths:
           description: ID of object
           required: true
           schema:
-            $ref: "https://raw.githubusercontent.com/sul-dlss/cocina-models/refs/tags/v0.113.0/schema.json#/$defs/Druid"
+            $ref: "https://raw.githubusercontent.com/sul-dlss/cocina-models/refs/heads/main/schema.json#/$defs/Druid"
         - name: validate
           in: query
           description: Enable or disable validation ofCocina
@@ -707,7 +718,7 @@ paths:
         - workspaces
       summary: Create a workspace for an object
       description: ""
-      operationId: "workspaces#create"
+      operationId: "workspaces_create"
       responses:
         "200":
           description: OK
@@ -717,14 +728,14 @@ paths:
           description: ID of object
           required: true
           schema:
-            $ref: "https://raw.githubusercontent.com/sul-dlss/cocina-models/refs/tags/v0.113.0/schema.json#/$defs/Druid"
+            $ref: "https://raw.githubusercontent.com/sul-dlss/cocina-models/refs/heads/main/schema.json#/$defs/Druid"
   "/v1/objects/{object_id}/workspace/reset":
     post:
       tags:
         - workspaces
       summary: Resets a workspace for an object
       description: After an object has been copied to preservation the workspace can be reset. This is called by the reset-workspace step of the accessionWF
-      operationId: "workspaces#reset"
+      operationId: "workspaces_reset"
       responses:
         "204":
           description: OK
@@ -734,7 +745,7 @@ paths:
           description: ID of object
           required: true
           schema:
-            $ref: "https://raw.githubusercontent.com/sul-dlss/cocina-models/refs/tags/v0.113.0/schema.json#/$defs/Druid"
+            $ref: "https://raw.githubusercontent.com/sul-dlss/cocina-models/refs/heads/main/schema.json#/$defs/Druid"
         - name: workflow
           in: query
           description: which workflow should this be reported to
@@ -754,7 +765,7 @@ paths:
         - events
       summary: Return a list of events about this object
       description: ""
-      operationId: "events#index"
+      operationId: "events_index"
       responses:
         "200":
           description: OK
@@ -776,7 +787,7 @@ paths:
           description: ID of object
           required: true
           schema:
-            $ref: "https://raw.githubusercontent.com/sul-dlss/cocina-models/refs/tags/v0.113.0/schema.json#/$defs/Druid"
+            $ref: "https://raw.githubusercontent.com/sul-dlss/cocina-models/refs/heads/main/schema.json#/$defs/Druid"
         - name: event_types
           in: query
           description: Filter events by type
@@ -804,7 +815,7 @@ paths:
         - events
       summary: Create an event about this object
       description: ""
-      operationId: "events#create"
+      operationId: "events_create"
       responses:
         "201":
           description: Created
@@ -820,7 +831,7 @@ paths:
           description: ID of object
           required: true
           schema:
-            $ref: "https://raw.githubusercontent.com/sul-dlss/cocina-models/refs/tags/v0.113.0/schema.json#/$defs/Druid"
+            $ref: "https://raw.githubusercontent.com/sul-dlss/cocina-models/refs/heads/main/schema.json#/$defs/Druid"
       requestBody:
         description: event to add to the system
         content:
@@ -833,7 +844,7 @@ paths:
         - versions
       summary: Return the current version number for this object
       description: ""
-      operationId: "versions#current"
+      operationId: "versions_current"
       responses:
         "200":
           description: OK
@@ -849,13 +860,13 @@ paths:
           description: ID of object
           required: true
           schema:
-            $ref: "https://raw.githubusercontent.com/sul-dlss/cocina-models/refs/tags/v0.113.0/schema.json#/$defs/Druid"
+            $ref: "https://raw.githubusercontent.com/sul-dlss/cocina-models/refs/heads/main/schema.json#/$defs/Druid"
     delete:
       tags:
         - versions
       summary: Destroys current open version for this object
       description: ""
-      operationId: "versions#destroy_current"
+      operationId: "versions_destroy_current"
       responses:
         "204":
           description: Deleted
@@ -869,13 +880,13 @@ paths:
           description: ID of object
           required: true
           schema:
-            $ref: "https://raw.githubusercontent.com/sul-dlss/cocina-models/refs/tags/v0.113.0/schema.json#/$defs/Druid"
+            $ref: "https://raw.githubusercontent.com/sul-dlss/cocina-models/refs/heads/main/schema.json#/$defs/Druid"
     patch:
       tags:
         - versions
       summary: Update the description of the currently open version for this object
       description: ""
-      operationId: "versions#update_current"
+      operationId: "versions_update_current"
       requestBody:
         required: true
         content:
@@ -921,14 +932,14 @@ paths:
           description: ID of object
           required: true
           schema:
-            $ref: "https://raw.githubusercontent.com/sul-dlss/cocina-models/refs/tags/v0.113.0/schema.json#/$defs/Druid"
+            $ref: "https://raw.githubusercontent.com/sul-dlss/cocina-models/refs/heads/main/schema.json#/$defs/Druid"
   "/v1/objects/{object_id}/versions/status":
     get:
       tags:
         - versions
       summary: Return the status of the current version for this object
       description: "The status includes whether the version is open or closed and whether certain workflows are active"
-      operationId: "versions#status"
+      operationId: "versions_status"
       responses:
         "200":
           description: OK
@@ -948,14 +959,14 @@ paths:
           description: ID of object
           required: true
           schema:
-            $ref: "https://raw.githubusercontent.com/sul-dlss/cocina-models/refs/tags/v0.113.0/schema.json#/$defs/Druid"
+            $ref: "https://raw.githubusercontent.com/sul-dlss/cocina-models/refs/heads/main/schema.json#/$defs/Druid"
   "/v1/objects/{object_id}/versions/current/close":
     post:
       tags:
         - versions
       summary: Close the currently open version for this object
       description: ""
-      operationId: "versions#close_current"
+      operationId: "versions_close_current"
       responses:
         "200":
           description: OK
@@ -965,7 +976,7 @@ paths:
           description: ID of object
           required: true
           schema:
-            $ref: "https://raw.githubusercontent.com/sul-dlss/cocina-models/refs/tags/v0.113.0/schema.json#/$defs/Druid"
+            $ref: "https://raw.githubusercontent.com/sul-dlss/cocina-models/refs/heads/main/schema.json#/$defs/Druid"
         - name: start_accession
           in: query
           schema:
@@ -1016,7 +1027,7 @@ paths:
       tags:
         - versions
       summary: The version log for this object
-      operationId: "versions#index"
+      operationId: "versions_index"
       responses:
         "200":
           description: OK
@@ -1030,13 +1041,13 @@ paths:
           description: ID of object
           required: true
           schema:
-            $ref: "https://raw.githubusercontent.com/sul-dlss/cocina-models/refs/tags/v0.113.0/schema.json#/$defs/Druid"
+            $ref: "https://raw.githubusercontent.com/sul-dlss/cocina-models/refs/heads/main/schema.json#/$defs/Druid"
     post:
       tags:
         - versions
       summary: Open a new version for this object
       description: ""
-      operationId: "versions#create"
+      operationId: "versions_create"
       responses:
         "200":
           description: OK
@@ -1044,12 +1055,12 @@ paths:
             application/json:
               schema:
                 oneOf:
-                  - $ref: "https://raw.githubusercontent.com/sul-dlss/cocina-models/refs/tags/v0.113.0/schema.json#/$defs/DRO"
-                  - $ref: "https://raw.githubusercontent.com/sul-dlss/cocina-models/refs/tags/v0.113.0/schema.json#/$defs/DROWithMetadata"
-                  - $ref: "https://raw.githubusercontent.com/sul-dlss/cocina-models/refs/tags/v0.113.0/schema.json#/$defs/Collection"
-                  - $ref: "https://raw.githubusercontent.com/sul-dlss/cocina-models/refs/tags/v0.113.0/schema.json#/$defs/CollectionWithMetadata"
-                  - $ref: "https://raw.githubusercontent.com/sul-dlss/cocina-models/refs/tags/v0.113.0/schema.json#/$defs/AdminPolicy"
-                  - $ref: "https://raw.githubusercontent.com/sul-dlss/cocina-models/refs/tags/v0.113.0/schema.json#/$defs/AdminPolicyWithMetadata"
+                  - $ref: "https://raw.githubusercontent.com/sul-dlss/cocina-models/refs/heads/main/schema.json#/$defs/DRO"
+                  - $ref: "https://raw.githubusercontent.com/sul-dlss/cocina-models/refs/heads/main/schema.json#/$defs/DROWithMetadata"
+                  - $ref: "https://raw.githubusercontent.com/sul-dlss/cocina-models/refs/heads/main/schema.json#/$defs/Collection"
+                  - $ref: "https://raw.githubusercontent.com/sul-dlss/cocina-models/refs/heads/main/schema.json#/$defs/CollectionWithMetadata"
+                  - $ref: "https://raw.githubusercontent.com/sul-dlss/cocina-models/refs/heads/main/schema.json#/$defs/AdminPolicy"
+                  - $ref: "https://raw.githubusercontent.com/sul-dlss/cocina-models/refs/heads/main/schema.json#/$defs/AdminPolicyWithMetadata"
           headers:
             ETag:
               schema:
@@ -1066,7 +1077,7 @@ paths:
           description: ID of object
           required: true
           schema:
-            $ref: "https://raw.githubusercontent.com/sul-dlss/cocina-models/refs/tags/v0.113.0/schema.json#/$defs/Druid"
+            $ref: "https://raw.githubusercontent.com/sul-dlss/cocina-models/refs/heads/main/schema.json#/$defs/Druid"
         - name: description
           in: query
           description: short description for object version being opened
@@ -1093,7 +1104,7 @@ paths:
       tags:
         - versions
       summary: Show the cocina for a particular object version
-      operationId: "versions#show"
+      operationId: "versions_show"
       responses:
         "200":
           description: OK
@@ -1101,8 +1112,8 @@ paths:
             application/json:
               schema:
                 oneOf:
-                  - $ref: "https://raw.githubusercontent.com/sul-dlss/cocina-models/refs/tags/v0.113.0/schema.json#/$defs/DRO"
-                  - $ref: "https://raw.githubusercontent.com/sul-dlss/cocina-models/refs/tags/v0.113.0/schema.json#/$defs/DROWithMetadata"
+                  - $ref: "https://raw.githubusercontent.com/sul-dlss/cocina-models/refs/heads/main/schema.json#/$defs/DRO"
+                  - $ref: "https://raw.githubusercontent.com/sul-dlss/cocina-models/refs/heads/main/schema.json#/$defs/DROWithMetadata"
         "400":
           description: The version exists but there is no record of the cocina data.
           content:
@@ -1127,7 +1138,7 @@ paths:
           description: ID of object
           required: true
           schema:
-            $ref: "https://raw.githubusercontent.com/sul-dlss/cocina-models/refs/tags/v0.113.0/schema.json#/$defs/Druid"
+            $ref: "https://raw.githubusercontent.com/sul-dlss/cocina-models/refs/heads/main/schema.json#/$defs/Druid"
         - name: id
           in: path
           description: ID of the version
@@ -1139,7 +1150,7 @@ paths:
       tags:
         - versions
       summary: Show solr document for a particular object version
-      operationId: "versions#solr"
+      operationId: "versions_solr"
       responses:
         "200":
           description: OK
@@ -1159,7 +1170,7 @@ paths:
           description: ID of object
           required: true
           schema:
-            $ref: "https://raw.githubusercontent.com/sul-dlss/cocina-models/refs/tags/v0.113.0/schema.json#/$defs/Druid"
+            $ref: "https://raw.githubusercontent.com/sul-dlss/cocina-models/refs/heads/main/schema.json#/$defs/Druid"
         - name: id
           in: path
           description: ID of the version
@@ -1178,7 +1189,7 @@ paths:
       tags:
         - versions
       summary: The user version log for this object
-      operationId: "user_versions#index"
+      operationId: "user_versions_index"
       responses:
         "200":
           description: OK
@@ -1192,12 +1203,12 @@ paths:
           description: ID of object
           required: true
           schema:
-            $ref: "https://raw.githubusercontent.com/sul-dlss/cocina-models/refs/tags/v0.113.0/schema.json#/$defs/Druid"
+            $ref: "https://raw.githubusercontent.com/sul-dlss/cocina-models/refs/heads/main/schema.json#/$defs/Druid"
     post:
       tags:
         - versions
       summary: Create a user version for this object
-      operationId: "user_versions#create"
+      operationId: "user_versions_create"
       responses:
         "201":
           description: Created
@@ -1217,7 +1228,7 @@ paths:
           description: ID of object
           required: true
           schema:
-            $ref: "https://raw.githubusercontent.com/sul-dlss/cocina-models/refs/tags/v0.113.0/schema.json#/$defs/Druid"
+            $ref: "https://raw.githubusercontent.com/sul-dlss/cocina-models/refs/heads/main/schema.json#/$defs/Druid"
       requestBody:
         description: user version to add to the system
         content:
@@ -1235,7 +1246,7 @@ paths:
       tags:
         - versions
       summary: Show the cocina for a particular user version
-      operationId: "user_versions#show"
+      operationId: "user_versions_show"
       responses:
         "200":
           description: OK
@@ -1243,8 +1254,8 @@ paths:
             application/json:
               schema:
                 oneOf:
-                  - $ref: "https://raw.githubusercontent.com/sul-dlss/cocina-models/refs/tags/v0.113.0/schema.json#/$defs/DRO"
-                  - $ref: "https://raw.githubusercontent.com/sul-dlss/cocina-models/refs/tags/v0.113.0/schema.json#/$defs/DROWithMetadata"
+                  - $ref: "https://raw.githubusercontent.com/sul-dlss/cocina-models/refs/heads/main/schema.json#/$defs/DRO"
+                  - $ref: "https://raw.githubusercontent.com/sul-dlss/cocina-models/refs/heads/main/schema.json#/$defs/DROWithMetadata"
         "404":
           description: Not found
           content:
@@ -1263,7 +1274,7 @@ paths:
           description: ID of object
           required: true
           schema:
-            $ref: "https://raw.githubusercontent.com/sul-dlss/cocina-models/refs/tags/v0.113.0/schema.json#/$defs/Druid"
+            $ref: "https://raw.githubusercontent.com/sul-dlss/cocina-models/refs/heads/main/schema.json#/$defs/Druid"
         - name: id
           in: path
           description: ID of the user version
@@ -1274,7 +1285,7 @@ paths:
       tags:
         - versions
       summary: Update a user version for this object
-      operationId: "user_versions#update"
+      operationId: "user_versions_update"
       responses:
         "200":
           description: Updated
@@ -1294,7 +1305,7 @@ paths:
           description: ID of object
           required: true
           schema:
-            $ref: "https://raw.githubusercontent.com/sul-dlss/cocina-models/refs/tags/v0.113.0/schema.json#/$defs/Druid"
+            $ref: "https://raw.githubusercontent.com/sul-dlss/cocina-models/refs/heads/main/schema.json#/$defs/Druid"
         - name: id
           in: path
           description: ID of the user version
@@ -1319,7 +1330,7 @@ paths:
       tags:
         - versions
       summary: Show solr document for a particular user version
-      operationId: "user_versions#solr"
+      operationId: "user_versions_solr"
       responses:
         "200":
           description: OK
@@ -1339,7 +1350,7 @@ paths:
           description: ID of object
           required: true
           schema:
-            $ref: "https://raw.githubusercontent.com/sul-dlss/cocina-models/refs/tags/v0.113.0/schema.json#/$defs/Druid"
+            $ref: "https://raw.githubusercontent.com/sul-dlss/cocina-models/refs/heads/main/schema.json#/$defs/Druid"
         - name: id
           in: path
           description: ID of the version
@@ -1364,7 +1375,7 @@ paths:
 
         Note that the 'source_id' property is required for items but not for
         collections.
-      operationId: "objects#create"
+      operationId: "objects_create"
       parameters:
         - in: query
           name: assign_doi
@@ -1383,9 +1394,9 @@ paths:
           application/json:
             schema:
               oneOf:
-                - $ref: "https://raw.githubusercontent.com/sul-dlss/cocina-models/refs/tags/v0.113.0/schema.json#/$defs/RequestDRO"
-                - $ref: "https://raw.githubusercontent.com/sul-dlss/cocina-models/refs/tags/v0.113.0/schema.json#/$defs/RequestCollection"
-                - $ref: "https://raw.githubusercontent.com/sul-dlss/cocina-models/refs/tags/v0.113.0/schema.json#/$defs/RequestAdminPolicy"
+                - $ref: "https://raw.githubusercontent.com/sul-dlss/cocina-models/refs/heads/main/schema.json#/$defs/RequestDRO"
+                - $ref: "https://raw.githubusercontent.com/sul-dlss/cocina-models/refs/heads/main/schema.json#/$defs/RequestCollection"
+                - $ref: "https://raw.githubusercontent.com/sul-dlss/cocina-models/refs/heads/main/schema.json#/$defs/RequestAdminPolicy"
       responses:
         "201":
           description: OK
@@ -1393,12 +1404,12 @@ paths:
             application/json:
               schema:
                 oneOf:
-                  - $ref: "https://raw.githubusercontent.com/sul-dlss/cocina-models/refs/tags/v0.113.0/schema.json#/$defs/DRO"
-                  - $ref: "https://raw.githubusercontent.com/sul-dlss/cocina-models/refs/tags/v0.113.0/schema.json#/$defs/DROWithMetadata"
-                  - $ref: "https://raw.githubusercontent.com/sul-dlss/cocina-models/refs/tags/v0.113.0/schema.json#/$defs/Collection"
-                  - $ref: "https://raw.githubusercontent.com/sul-dlss/cocina-models/refs/tags/v0.113.0/schema.json#/$defs/CollectionWithMetadata"
-                  - $ref: "https://raw.githubusercontent.com/sul-dlss/cocina-models/refs/tags/v0.113.0/schema.json#/$defs/AdminPolicy"
-                  - $ref: "https://raw.githubusercontent.com/sul-dlss/cocina-models/refs/tags/v0.113.0/schema.json#/$defs/AdminPolicyWithMetadata"
+                  - $ref: "https://raw.githubusercontent.com/sul-dlss/cocina-models/refs/heads/main/schema.json#/$defs/DRO"
+                  - $ref: "https://raw.githubusercontent.com/sul-dlss/cocina-models/refs/heads/main/schema.json#/$defs/DROWithMetadata"
+                  - $ref: "https://raw.githubusercontent.com/sul-dlss/cocina-models/refs/heads/main/schema.json#/$defs/Collection"
+                  - $ref: "https://raw.githubusercontent.com/sul-dlss/cocina-models/refs/heads/main/schema.json#/$defs/CollectionWithMetadata"
+                  - $ref: "https://raw.githubusercontent.com/sul-dlss/cocina-models/refs/heads/main/schema.json#/$defs/AdminPolicy"
+                  - $ref: "https://raw.githubusercontent.com/sul-dlss/cocina-models/refs/heads/main/schema.json#/$defs/AdminPolicyWithMetadata"
           headers:
             ETag:
               schema:
@@ -1456,13 +1467,13 @@ paths:
       tags:
         - objects
       summary: Finds an object
-      operationId: "objects#find"
+      operationId: "objects_find"
       parameters:
         - in: query
           name: sourceId
           required: true
           schema:
-            $ref:  "https://raw.githubusercontent.com/sul-dlss/cocina-models/refs/tags/v0.113.0/schema.json#/$defs/SourceId"
+            $ref: "https://raw.githubusercontent.com/sul-dlss/cocina-models/refs/heads/main/schema.json#/$defs/SourceId"
       responses:
         "200":
           description: OK
@@ -1470,10 +1481,10 @@ paths:
             application/json:
               schema:
                 oneOf:
-                  - $ref: "https://raw.githubusercontent.com/sul-dlss/cocina-models/refs/tags/v0.113.0/schema.json#/$defs/DRO"
-                  - $ref: "https://raw.githubusercontent.com/sul-dlss/cocina-models/refs/tags/v0.113.0/schema.json#/$defs/DROWithMetadata"
-                  - $ref: "https://raw.githubusercontent.com/sul-dlss/cocina-models/refs/tags/v0.113.0/schema.json#/$defs/Collection"
-                  - $ref: "https://raw.githubusercontent.com/sul-dlss/cocina-models/refs/tags/v0.113.0/schema.json#/$defs/CollectionWithMetadata"
+                  - $ref: "https://raw.githubusercontent.com/sul-dlss/cocina-models/refs/heads/main/schema.json#/$defs/DRO"
+                  - $ref: "https://raw.githubusercontent.com/sul-dlss/cocina-models/refs/heads/main/schema.json#/$defs/DROWithMetadata"
+                  - $ref: "https://raw.githubusercontent.com/sul-dlss/cocina-models/refs/heads/main/schema.json#/$defs/Collection"
+                  - $ref: "https://raw.githubusercontent.com/sul-dlss/cocina-models/refs/heads/main/schema.json#/$defs/CollectionWithMetadata"
           headers:
             ETag:
               schema:
@@ -1495,7 +1506,7 @@ paths:
       tags:
         - objects
       summary: Finds multiple objects
-      operationId: "objects#find_all"
+      operationId: "objects_find_all"
       requestBody:
         required: true
         content:
@@ -1506,7 +1517,7 @@ paths:
                 externalIdentifiers:
                   type: array
                   items:
-                    $ref: "https://raw.githubusercontent.com/sul-dlss/cocina-models/refs/tags/v0.113.0/schema.json#/$defs/Druid"
+                    $ref: "https://raw.githubusercontent.com/sul-dlss/cocina-models/refs/heads/main/schema.json#/$defs/Druid"
       responses:
         "200":
           description: OK
@@ -1516,12 +1527,12 @@ paths:
                 type: array
                 items:
                   oneOf:
-                    - $ref: "https://raw.githubusercontent.com/sul-dlss/cocina-models/refs/tags/v0.113.0/schema.json#/$defs/DRO"
-                    - $ref: "https://raw.githubusercontent.com/sul-dlss/cocina-models/refs/tags/v0.113.0/schema.json#/$defs/DROWithMetadata"
-                    - $ref: "https://raw.githubusercontent.com/sul-dlss/cocina-models/refs/tags/v0.113.0/schema.json#/$defs/Collection"
-                    - $ref: "https://raw.githubusercontent.com/sul-dlss/cocina-models/refs/tags/v0.113.0/schema.json#/$defs/CollectionWithMetadata"
-                    - $ref: "https://raw.githubusercontent.com/sul-dlss/cocina-models/refs/tags/v0.113.0/schema.json#/$defs/AdminPolicy"
-                    - $ref: "https://raw.githubusercontent.com/sul-dlss/cocina-models/refs/tags/v0.113.0/schema.json#/$defs/AdminPolicyWithMetadata"
+                    - $ref: "https://raw.githubusercontent.com/sul-dlss/cocina-models/refs/heads/main/schema.json#/$defs/DRO"
+                    - $ref: "https://raw.githubusercontent.com/sul-dlss/cocina-models/refs/heads/main/schema.json#/$defs/DROWithMetadata"
+                    - $ref: "https://raw.githubusercontent.com/sul-dlss/cocina-models/refs/heads/main/schema.json#/$defs/Collection"
+                    - $ref: "https://raw.githubusercontent.com/sul-dlss/cocina-models/refs/heads/main/schema.json#/$defs/CollectionWithMetadata"
+                    - $ref: "https://raw.githubusercontent.com/sul-dlss/cocina-models/refs/heads/main/schema.json#/$defs/AdminPolicy"
+                    - $ref: "https://raw.githubusercontent.com/sul-dlss/cocina-models/refs/heads/main/schema.json#/$defs/AdminPolicyWithMetadata"
   /v1/objects/versions/status:
     post:
       tags:
@@ -1533,7 +1544,7 @@ paths:
         The response will be an object with the druids as keys and the version status as values.
 
         If an object is not found, it will not be included in the response.
-      operationId: "versions#batch_status"
+      operationId: "versions_batch_status"
       requestBody:
         required: true
         content:
@@ -1545,7 +1556,7 @@ paths:
                 externalIdentifiers:
                   type: array
                   items:
-                    $ref: "https://raw.githubusercontent.com/sul-dlss/cocina-models/refs/tags/v0.113.0/schema.json#/$defs/Druid"
+                    $ref: "https://raw.githubusercontent.com/sul-dlss/cocina-models/refs/heads/main/schema.json#/$defs/Druid"
       responses:
         "200":
           description: OK
@@ -1567,7 +1578,7 @@ paths:
         An object with no current errors, or that is not found, has an empty array.
 
         Callers should send small batches of druids (e.g., 25).
-      operationId: "workflows#batch_errors"
+      operationId: "workflows_batch_errors"
       requestBody:
         required: true
         content:
@@ -1581,7 +1592,7 @@ paths:
                 externalIdentifiers:
                   type: array
                   items:
-                    $ref: "https://raw.githubusercontent.com/sul-dlss/cocina-models/refs/tags/v0.113.0/schema.json#/$defs/Druid"
+                    $ref: "https://raw.githubusercontent.com/sul-dlss/cocina-models/refs/heads/main/schema.json#/$defs/Druid"
       responses:
         "200":
           description: OK
@@ -1611,14 +1622,14 @@ paths:
 
         Since we don't presently have a full mapping between cocina JSON and MODS,
         only the title can be updated in the descriptive metadata.
-      operationId: "objects#update"
+      operationId: "objects_update"
       parameters:
         - name: id
           in: path
           description: ID of object
           required: true
           schema:
-            $ref: "https://raw.githubusercontent.com/sul-dlss/cocina-models/refs/tags/v0.113.0/schema.json#/$defs/Druid"
+            $ref: "https://raw.githubusercontent.com/sul-dlss/cocina-models/refs/heads/main/schema.json#/$defs/Druid"
         - name: event_description
           in: query
           description: A description of the change being made to the object
@@ -1638,12 +1649,12 @@ paths:
             # Note that additionalProperties needs to be set to true to allow id parameter.
             schema:
               oneOf:
-                - $ref: "https://raw.githubusercontent.com/sul-dlss/cocina-models/refs/tags/v0.113.0/schema.json#/$defs/DRO"
-                - $ref: "https://raw.githubusercontent.com/sul-dlss/cocina-models/refs/tags/v0.113.0/schema.json#/$defs/DROWithMetadata"
-                - $ref: "https://raw.githubusercontent.com/sul-dlss/cocina-models/refs/tags/v0.113.0/schema.json#/$defs/Collection"
-                - $ref: "https://raw.githubusercontent.com/sul-dlss/cocina-models/refs/tags/v0.113.0/schema.json#/$defs/CollectionWithMetadata"
-                - $ref: "https://raw.githubusercontent.com/sul-dlss/cocina-models/refs/tags/v0.113.0/schema.json#/$defs/AdminPolicy"
-                - $ref: "https://raw.githubusercontent.com/sul-dlss/cocina-models/refs/tags/v0.113.0/schema.json#/$defs/AdminPolicyWithMetadata"
+                - $ref: "https://raw.githubusercontent.com/sul-dlss/cocina-models/refs/heads/main/schema.json#/$defs/DRO"
+                - $ref: "https://raw.githubusercontent.com/sul-dlss/cocina-models/refs/heads/main/schema.json#/$defs/DROWithMetadata"
+                - $ref: "https://raw.githubusercontent.com/sul-dlss/cocina-models/refs/heads/main/schema.json#/$defs/Collection"
+                - $ref: "https://raw.githubusercontent.com/sul-dlss/cocina-models/refs/heads/main/schema.json#/$defs/CollectionWithMetadata"
+                - $ref: "https://raw.githubusercontent.com/sul-dlss/cocina-models/refs/heads/main/schema.json#/$defs/AdminPolicy"
+                - $ref: "https://raw.githubusercontent.com/sul-dlss/cocina-models/refs/heads/main/schema.json#/$defs/AdminPolicyWithMetadata"
       responses:
         "200":
           description: OK
@@ -1651,12 +1662,12 @@ paths:
             application/json:
               schema:
                 oneOf:
-                  - $ref: "https://raw.githubusercontent.com/sul-dlss/cocina-models/refs/tags/v0.113.0/schema.json#/$defs/DRO"
-                  - $ref: "https://raw.githubusercontent.com/sul-dlss/cocina-models/refs/tags/v0.113.0/schema.json#/$defs/DROWithMetadata"
-                  - $ref: "https://raw.githubusercontent.com/sul-dlss/cocina-models/refs/tags/v0.113.0/schema.json#/$defs/Collection"
-                  - $ref: "https://raw.githubusercontent.com/sul-dlss/cocina-models/refs/tags/v0.113.0/schema.json#/$defs/CollectionWithMetadata"
-                  - $ref: "https://raw.githubusercontent.com/sul-dlss/cocina-models/refs/tags/v0.113.0/schema.json#/$defs/AdminPolicy"
-                  - $ref: "https://raw.githubusercontent.com/sul-dlss/cocina-models/refs/tags/v0.113.0/schema.json#/$defs/AdminPolicyWithMetadata"
+                  - $ref: "https://raw.githubusercontent.com/sul-dlss/cocina-models/refs/heads/main/schema.json#/$defs/DRO"
+                  - $ref: "https://raw.githubusercontent.com/sul-dlss/cocina-models/refs/heads/main/schema.json#/$defs/DROWithMetadata"
+                  - $ref: "https://raw.githubusercontent.com/sul-dlss/cocina-models/refs/heads/main/schema.json#/$defs/Collection"
+                  - $ref: "https://raw.githubusercontent.com/sul-dlss/cocina-models/refs/heads/main/schema.json#/$defs/CollectionWithMetadata"
+                  - $ref: "https://raw.githubusercontent.com/sul-dlss/cocina-models/refs/heads/main/schema.json#/$defs/AdminPolicy"
+                  - $ref: "https://raw.githubusercontent.com/sul-dlss/cocina-models/refs/heads/main/schema.json#/$defs/AdminPolicyWithMetadata"
           headers:
             ETag:
               schema:
@@ -1694,7 +1705,7 @@ paths:
         - objects
       summary: Retrieve the object COCINA metadata
       description: "Returns a JSON representation (not yet complete) of an object, collection or admin policy."
-      operationId: "objects#show"
+      operationId: "objects_show"
       responses:
         "200":
           description: OK
@@ -1702,12 +1713,12 @@ paths:
             application/json:
               schema:
                 oneOf:
-                  - $ref: "https://raw.githubusercontent.com/sul-dlss/cocina-models/refs/tags/v0.113.0/schema.json#/$defs/DRO"
-                  - $ref: "https://raw.githubusercontent.com/sul-dlss/cocina-models/refs/tags/v0.113.0/schema.json#/$defs/DROWithMetadata"
-                  - $ref: "https://raw.githubusercontent.com/sul-dlss/cocina-models/refs/tags/v0.113.0/schema.json#/$defs/Collection"
-                  - $ref: "https://raw.githubusercontent.com/sul-dlss/cocina-models/refs/tags/v0.113.0/schema.json#/$defs/CollectionWithMetadata"
-                  - $ref: "https://raw.githubusercontent.com/sul-dlss/cocina-models/refs/tags/v0.113.0/schema.json#/$defs/AdminPolicy"
-                  - $ref: "https://raw.githubusercontent.com/sul-dlss/cocina-models/refs/tags/v0.113.0/schema.json#/$defs/AdminPolicyWithMetadata"
+                  - $ref: "https://raw.githubusercontent.com/sul-dlss/cocina-models/refs/heads/main/schema.json#/$defs/DRO"
+                  - $ref: "https://raw.githubusercontent.com/sul-dlss/cocina-models/refs/heads/main/schema.json#/$defs/DROWithMetadata"
+                  - $ref: "https://raw.githubusercontent.com/sul-dlss/cocina-models/refs/heads/main/schema.json#/$defs/Collection"
+                  - $ref: "https://raw.githubusercontent.com/sul-dlss/cocina-models/refs/heads/main/schema.json#/$defs/CollectionWithMetadata"
+                  - $ref: "https://raw.githubusercontent.com/sul-dlss/cocina-models/refs/heads/main/schema.json#/$defs/AdminPolicy"
+                  - $ref: "https://raw.githubusercontent.com/sul-dlss/cocina-models/refs/heads/main/schema.json#/$defs/AdminPolicyWithMetadata"
           headers:
             ETag:
               schema:
@@ -1738,7 +1749,7 @@ paths:
           description: ID of object
           required: true
           schema:
-            $ref: "https://raw.githubusercontent.com/sul-dlss/cocina-models/refs/tags/v0.113.0/schema.json#/$defs/Druid"
+            $ref: "https://raw.githubusercontent.com/sul-dlss/cocina-models/refs/heads/main/schema.json#/$defs/Druid"
         - name: without_structural_contains
           in: query
           description: Omit the file sets (structural.contains) of a DRO, e.g., for objects with many files. The returned object must not be used for an update.
@@ -1750,7 +1761,7 @@ paths:
       tags:
         - objects
       summary: Retrieve the head for object COCINA metadata
-      operationId: "objects#head"
+      operationId: "objects_head"
       responses:
         "200":
           description: OK
@@ -1782,13 +1793,13 @@ paths:
           description: ID of object
           required: true
           schema:
-            $ref: "https://raw.githubusercontent.com/sul-dlss/cocina-models/refs/tags/v0.113.0/schema.json#/$defs/Druid"
+            $ref: "https://raw.githubusercontent.com/sul-dlss/cocina-models/refs/heads/main/schema.json#/$defs/Druid"
     delete:
       tags:
         - objects
       summary: Destroys the object
       description: ""
-      operationId: "objects#destroy"
+      operationId: "objects_destroy"
       responses:
         "201":
           description: Deleted
@@ -1804,7 +1815,7 @@ paths:
           description: ID of object
           required: true
           schema:
-            $ref: "https://raw.githubusercontent.com/sul-dlss/cocina-models/refs/tags/v0.113.0/schema.json#/$defs/Druid"
+            $ref: "https://raw.githubusercontent.com/sul-dlss/cocina-models/refs/heads/main/schema.json#/$defs/Druid"
         - name: user_name
           in: query
           description: Username of user requesting delete
@@ -1816,7 +1827,7 @@ paths:
       tags:
         - workflows
       summary: List all workflow templates
-      operationId: "workflow_templates#index"
+      operationId: "workflow_templates_index"
       responses:
         "200":
           description: OK
@@ -1831,7 +1842,7 @@ paths:
       tags:
         - workflows
       summary: View a workflow template (e.g., its associated processes)
-      operationId: "workflow_templates#show"
+      operationId: "workflow_templates_show"
       responses:
         "200":
           description: OK
@@ -1858,7 +1869,7 @@ paths:
       tags:
         - workflows
       summary: List the lifecycles for this object
-      operationId: "workflow_lifecycles#index"
+      operationId: "workflow_lifecycles_index"
       responses:
         "200":
           description: OK
@@ -1884,7 +1895,7 @@ paths:
           description: ID of object
           required: true
           schema:
-            $ref: "https://raw.githubusercontent.com/sul-dlss/cocina-models/refs/tags/v0.113.0/schema.json#/$defs/Druid"
+            $ref: "https://raw.githubusercontent.com/sul-dlss/cocina-models/refs/heads/main/schema.json#/$defs/Druid"
         - name: version
           in: query
           description: The version of the object to get the lifecycles for
@@ -1896,7 +1907,7 @@ paths:
       tags:
         - workflows
       summary: List the workflows for this object
-      operationId: "workflows#index"
+      operationId: "workflows_index"
       responses:
         "200":
           description: OK
@@ -1910,13 +1921,13 @@ paths:
           description: ID of object
           required: true
           schema:
-            $ref: "https://raw.githubusercontent.com/sul-dlss/cocina-models/refs/tags/v0.113.0/schema.json#/$defs/Druid"
+            $ref: "https://raw.githubusercontent.com/sul-dlss/cocina-models/refs/heads/main/schema.json#/$defs/Druid"
   "/v1/objects/{object_id}/workflows/{id}":
     get:
       tags:
         - workflows
       summary: Get the status for a workflow for this object.
-      operationId: "workflow#show"
+      operationId: "workflow_show"
       responses:
         "200":
           description: OK
@@ -1930,7 +1941,7 @@ paths:
           description: ID of object
           required: true
           schema:
-            $ref: "https://raw.githubusercontent.com/sul-dlss/cocina-models/refs/tags/v0.113.0/schema.json#/$defs/Druid"
+            $ref: "https://raw.githubusercontent.com/sul-dlss/cocina-models/refs/heads/main/schema.json#/$defs/Druid"
         - name: id
           in: path
           description: Name of the workflow
@@ -1941,7 +1952,7 @@ paths:
       tags:
         - workflows
       summary: Create a new workflow for this object
-      operationId: "workflow#create"
+      operationId: "workflow_create"
       responses:
         "201":
           description: Created
@@ -1957,7 +1968,7 @@ paths:
           description: ID of object
           required: true
           schema:
-            $ref: "https://raw.githubusercontent.com/sul-dlss/cocina-models/refs/tags/v0.113.0/schema.json#/$defs/Druid"
+            $ref: "https://raw.githubusercontent.com/sul-dlss/cocina-models/refs/heads/main/schema.json#/$defs/Druid"
         - name: id
           in: path
           description: Name of the workflow to create
@@ -1989,14 +2000,14 @@ paths:
       tags:
         - workflows
       summary: Skip all processes in a workflow for this object.
-      operationId: "workflow#skip_all"
+      operationId: "workflow_skip_all"
       parameters:
         - name: object_id
           in: path
           description: ID of object
           required: true
           schema:
-            $ref: "https://raw.githubusercontent.com/sul-dlss/cocina-models/refs/tags/v0.113.0/schema.json#/$defs/Druid"
+            $ref: "https://raw.githubusercontent.com/sul-dlss/cocina-models/refs/heads/main/schema.json#/$defs/Druid"
         - name: id
           in: path
           description: Name of the workflow to skip
@@ -2022,7 +2033,7 @@ paths:
       tags:
         - workflows
       summary: Update a workflow process (step) for this object.
-      operationId: "workflow_processes#update"
+      operationId: "workflow_processes_update"
       responses:
         "204":
           description: Updated
@@ -2050,7 +2061,7 @@ paths:
           description: ID of object
           required: true
           schema:
-            $ref: "https://raw.githubusercontent.com/sul-dlss/cocina-models/refs/tags/v0.113.0/schema.json#/$defs/Druid"
+            $ref: "https://raw.githubusercontent.com/sul-dlss/cocina-models/refs/heads/main/schema.json#/$defs/Druid"
         - name: workflow_id
           in: path
           description: Name of the workflow to update
@@ -2310,11 +2321,11 @@ components:
         - constituent_ids
       properties:
         virtual_object_id:
-          $ref: "https://raw.githubusercontent.com/sul-dlss/cocina-models/refs/tags/v0.113.0/schema.json#/$defs/Druid"
+          $ref: "https://raw.githubusercontent.com/sul-dlss/cocina-models/refs/heads/main/schema.json#/$defs/Druid"
         constituent_ids:
           type: array
           items:
-            $ref: "https://raw.githubusercontent.com/sul-dlss/cocina-models/refs/tags/v0.113.0/schema.json#/$defs/Druid"
+            $ref: "https://raw.githubusercontent.com/sul-dlss/cocina-models/refs/heads/main/schema.json#/$defs/Druid"
     WorkflowProcessStatus:
       type: string
       enum:
