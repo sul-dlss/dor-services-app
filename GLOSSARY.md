@@ -58,7 +58,7 @@ The admin policy that governs decommissioned objects.
 _Avoid_: Graveyard APO
 
 **Druid**:
-The identifier SDR assigns to every object, such as `druid:bc123df4567`.
+The identifier SDR assigns to every object, such as `druid:bc123df4567`. A druid is never reused: once minted, it is never minted again, even if no object was created with it or its object was purged.
 
 **Source ID**:
 The depositor's own identifier for an object, unique within SDR, in the form `namespace:value`. Required for DROs; optional for collections.
@@ -155,6 +155,9 @@ When an object's most recent current error happened. An object with no current e
 
 **Registration**:
 Creating an object and assigning its druid. Part of deposit.
+
+**Minting**:
+Issuing a druid that has never been issued before. Part of registration.
 
 **Accessioning**:
 Moving a version's content through SDR so that it is stored, described, analyzed, and made available for access.
