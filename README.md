@@ -6,7 +6,7 @@
 
 This Ruby application provides a REST and GraphQL API for DOR Services.
 There is an [OAS 3.1 spec](https://spec.openapis.org/oas/v3.1.2) that documents the
-API in [openapi.yml](openapi.yml).
+API in [openapi.yml](openapi.yml). You can browse the generated documentation at [https://sul-dlss.github.io/dor-services-app/](https://sul-dlss.github.io/dor-services-app/). Cocina models in the documentation come from the cocina-models `main` branch, which may be ahead of the version the app uses (see `Gemfile.lock`).
 
 ## Authentication
 
