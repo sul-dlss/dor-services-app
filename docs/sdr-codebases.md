@@ -35,14 +35,13 @@ The system of record (DOR), accessioning, and preservation.
 
 | Repo | What it is |
 |---|---|
-| `dor-services-app` (DSA) | The core repository API: Cocina object store, versioning, workflows (it absorbed `workflow-server-rails`), events, indexing to Argo's Solr, release, and publishing to purl-fetcher. Also talks to FOLIO (including barcode lookups), DataCite, Goobi, and ORCID/MaIS. |
+| `dor-services-app` (DSA) | The core repository API: druid minting, Cocina object store, versioning, workflows (it absorbed `workflow-server-rails`), events, indexing to Argo's Solr, release, and publishing to purl-fetcher. Also talks to FOLIO (including barcode lookups), DataCite, Goobi, and ORCID/MaIS. |
 | `argo` | Staff admin and discovery UI for DOR: search, edit metadata, bulk actions, workflow and version management. |
 | `argo-b3` | "Build Back Better" rewrite of Argo, in progress. |
 | `common-accessioning` | Robots (lyber-core/Sidekiq) for the accessioning workflows: assembly, technical metadata, shelving, publishing, preservation handoff, OCR, speech-to-text captioning. |
 | `gis-robot-suite` | Robots for GIS accessioning (extracting geo metadata, generating descriptive metadata and derivatives). |
 | `was_robot_suite` | Robots for web archive accessioning and dissemination (WARC indexing, CDXJ, seed thumbnails). |
 | `technical-metadata-service` | Extracts and stores technical metadata for deposited files. |
-| `suri-rails` | Mints druids. |
 | `speech-to-text` | Python: Whisper transcription on AWS Batch, started by common-accessioning (pre-assembly batches can request it). |
 | `robot-console` | Sidekiq web console showing robot status. |
 | `preservation_robots` | Robots that create and update Moabs on preservation storage and register them with Preservation Catalog. |

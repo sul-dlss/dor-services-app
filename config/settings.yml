@@ -6,7 +6,6 @@ enabled_features:
   datacite_update: false
   orcid_update: true
   refresh_folio_description_on_update: false
-  local_druid_minting: false
 
 # Ur Admin Policy
 ur_admin_policy:
@@ -25,10 +24,6 @@ stacks:
   local_stacks_root: "/stacks"
   local_document_cache_root: "/purl/document_cache"
   web_archiving_stacks: "/web-archiving-stacks/data/collections"
-
-# Suri
-suri:
-  url: "https://suri.example.com"
 
 version_service:
   # Turn sync_with_preservation to false in a testing environment where you don't
