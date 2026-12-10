@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://github.com/sul-dlss/dor-services-app/blob/main/config/workflows/workflow_template.schema.json",
+  "$id": "https://github.com/sul-dlss/dor-services-app/blob/main/config/workflow_template.schema.json",
   "title": "Workflow template",
   "description": "Defines a workflow: its processes and the prerequisites that order them. Creating a workflow for an object version creates one workflow step per process.",
   "type": "object",

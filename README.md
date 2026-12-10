@@ -207,7 +207,9 @@ The previous independent Rails-based workflow service has been [merged into Dor 
 
 The workflows are defined by JSON workflow templates stored in [config/workflows](https://github.com/sul-dlss/dor-services-app/tree/main/config/workflows), one file per workflow, named for the workflow (e.g., `accessionWF.json`). The templates define a dependency graph. When all prerequisites for a step are complete, the step is marked as "queued" and a corresponding job is pushed into Sidekiq. Some steps are marked `"skipQueue": true`, which means they are merely logged events and do not kick off a Sidekiq process.
 
-[config/workflows/workflow_template.schema.json](config/workflows/workflow_template.schema.json) is the JSON Schema for the templates and describes each field. `spec/config/workflow_templates_spec.rb` validates every template against it, and also checks that process names are unique, that each prerequisite names a process in the same template, and that each file name matches the template's `name`. Nothing validates templates at runtime, so run that spec after editing a template.
+[config/workflow_template.schema.json](config/workflow_template.schema.json) is the JSON Schema for the templates and describes each field. `spec/config/workflow_templates_spec.rb` validates every template against it, and also checks that process names are unique, that each prerequisite names a process in the same template, and that each file name matches the template's `name`. Nothing validates templates at runtime, so run that spec after editing a template.
+
+DSA loads every template once, at boot (`config/initializers/workflow_templates.rb`), so restart the app after editing one.
 
 
 ### Sidekiq Jobs

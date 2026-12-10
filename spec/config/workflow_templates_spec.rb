@@ -3,7 +3,11 @@
 require 'rails_helper'
 
 RSpec.describe 'Workflow templates' do # rubocop:disable RSpec/DescribeClass
-  let(:schema_path) { Workflow::TemplateLoader::WORKFLOWS_DIR.join(Workflow::TemplateLoader::SCHEMA_FILENAME) }
+  def self.template_filepaths
+    Rails.root.glob('config/workflows/*.json').map(&:to_s).sort
+  end
+
+  let(:schema_path) { Rails.root.join('config/workflow_template.schema.json') }
   let(:schema) { JSONSchemer.schema(schema_path) }
 
   it 'has a valid schema' do
@@ -11,10 +15,10 @@ RSpec.describe 'Workflow templates' do # rubocop:disable RSpec/DescribeClass
   end
 
   it 'has templates' do
-    expect(Workflow::TemplateLoader.template_filepaths).not_to be_empty
+    expect(self.class.template_filepaths).not_to be_empty
   end
 
-  Workflow::TemplateLoader.template_filepaths.sort.each do |filepath|
+  template_filepaths.each do |filepath|
     describe File.basename(filepath) do
       let(:template) { JSON.parse(File.read(filepath)) }
       let(:process_names) { template['processes'].pluck('name') }

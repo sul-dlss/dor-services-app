@@ -13,9 +13,8 @@ module Workflow
 
     # @return [Array<String>] a list of all workflow template names
     def templates
-      @templates ||= Workflow::TemplateLoader.template_filepaths.filter_map do |filepath|
-        name = File.basename(filepath, '.json')
-        name if Settings.skip_workflows.exclude?(name)
+      @templates ||= Workflow::TemplateLoader.workflow_names.select do |name|
+        Settings.skip_workflows.exclude?(name)
       end.sort
     end
 

@@ -139,6 +139,23 @@ RSpec.describe Workflow::Service do
       end
     end
 
+    context 'when the template starts a process as skipped' do
+      let(:workflow_name) { 'etdSubmitWF' }
+
+      let(:template_statuses) do
+        Workflow::TemplateLoader.load(workflow_name)['processes'].to_h do |process|
+          [process['name'], process.fetch('status', 'waiting')]
+        end
+      end
+
+      it 'creates each step in the status the template gives, or waiting' do
+        described_class.create(druid:, workflow_name:, version:)
+        statuses = WorkflowStep.where(druid:, workflow: workflow_name).pluck(:process, :status).to_h
+        expect(statuses).to eq template_statuses
+        expect(statuses['binder-transfer']).to eq 'skipped'
+      end
+    end
+
     context 'when the workflow is unknown' do
       let(:workflow_name) { 'unknownWF' }
 
