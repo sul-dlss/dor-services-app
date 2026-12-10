@@ -13,9 +13,7 @@ module Workflow
 
     # @return [Array<String>] a list of all workflow template names
     def templates
-      @templates ||= Workflow::TemplateLoader.workflow_names.select do |name|
-        Settings.skip_workflows.exclude?(name)
-      end.sort
+      @templates ||= (Workflow::TemplateLoader.workflow_names - Settings.skip_workflows).sort
     end
 
     # @param [String] workflow_name the name of the workflow to get the template for

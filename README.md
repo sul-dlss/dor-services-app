@@ -209,7 +209,7 @@ The workflows are defined by JSON workflow templates stored in [config/workflows
 
 [config/workflow_template.schema.json](config/workflow_template.schema.json) is the JSON Schema for the templates and describes each field. `spec/config/workflow_templates_spec.rb` validates every template against it, and also checks that process names are unique, that each prerequisite names a process in the same template, and that each file name matches the template's `name`. Nothing validates templates at runtime, so run that spec after editing a template.
 
-DSA loads every template once, at boot (`config/initializers/workflow_templates.rb`), so restart the app after editing one.
+`Workflow::TemplateLoader` parses every template once, when the class loads: at boot in production, and again on code reload in development.
 
 
 ### Sidekiq Jobs
