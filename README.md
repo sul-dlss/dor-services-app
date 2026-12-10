@@ -457,6 +457,7 @@ This writes:
 
 Notes:
 
+* To check the export itself (or a downstream comparison), use `Migrators::PreviewTest`. It changes, invalidates, errors on or skips each object depending on the last digit of its druid, so the expected status of every object is known. See the class comment for details.
 * The migrator is called the same way as by `bin/migrate-cocina` for the head version. For versioning migrators, closed objects are migrated as if a new version had been opened, so the migrated object has the next version number.
 * If the migration is for a new cocina-models schema, run with that version of cocina-models (adjust the Gemfile, as for `bin/validate-cocina`) so migrated objects are validated against it. If either object in a pair cannot be built with that version (e.g., the original has an attribute that has been removed), both are written as stored rather than as serialized by Cocina::Models.
 
