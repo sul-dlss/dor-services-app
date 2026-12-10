@@ -11,7 +11,7 @@ module Workflow
       @druids = druids
     end
 
-    # @return [Hash<String, Array<Dor::Services::Response::Workflow>>] mapping of druid to array of workflows
+    # @return [Hash<String, Array<Workflow::WorkflowResponse>>] mapping of druid to array of workflows
     def workflows
       steps_by_druid = WorkflowStep.where(druid: druids).order(:druid, :workflow, created_at: :asc).group_by(&:druid)
       steps_by_druid.each_with_object({}) do |(druid, steps), hash|

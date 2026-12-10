@@ -1,0 +1,58 @@
+{
+  "name": "speechToTextWF",
+  "processes": [
+    {
+      "name": "start-stt",
+      "label": "Initiate speech to text for the object"
+    },
+    {
+      "name": "fetch-files",
+      "label": "Copy files for speech to text from Preservation to cloud",
+      "prerequisites": [
+        "start-stt"
+      ]
+    },
+    {
+      "name": "stt-create",
+      "label": "Wait for Whisper to generate STT for files",
+      "prerequisites": [
+        "fetch-files"
+      ]
+    },
+    {
+      "name": "stage-files",
+      "label": "Move new STT files to workspace",
+      "prerequisites": [
+        "stt-create"
+      ]
+    },
+    {
+      "name": "process-files",
+      "label": "Process speech to text files to remove problematic phrases",
+      "prerequisites": [
+        "stage-files"
+      ]
+    },
+    {
+      "name": "update-cocina",
+      "label": "Add new STT files to cocina structural with correct attributes",
+      "prerequisites": [
+        "process-files"
+      ]
+    },
+    {
+      "name": "stt-workspace-cleanup",
+      "label": "Cleanup empty folders from STT workspace",
+      "prerequisites": [
+        "update-cocina"
+      ]
+    },
+    {
+      "name": "end-stt",
+      "label": "Complete STT tasks for the object",
+      "prerequisites": [
+        "stt-workspace-cleanup"
+      ]
+    }
+  ]
+}

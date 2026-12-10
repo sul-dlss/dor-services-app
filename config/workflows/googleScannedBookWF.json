@@ -1,0 +1,70 @@
+{
+  "name": "googleScannedBookWF",
+  "processes": [
+    {
+      "name": "register-object",
+      "label": "Register new objects in DOR",
+      "lifecycle": "inprocess"
+    },
+    {
+      "name": "google-convert",
+      "label": "Request GRIN items to be converted for download",
+      "prerequisites": [
+        "register-object"
+      ]
+    },
+    {
+      "name": "google-download",
+      "label": "Download content from Google",
+      "prerequisites": [
+        "register-object"
+      ]
+    },
+    {
+      "name": "process-content",
+      "label": "Process content, create tech/rights/provenance/content metadata",
+      "prerequisites": [
+        "google-download"
+      ]
+    },
+    {
+      "name": "sdr-ingest-transfer",
+      "label": "Prepare bagit transfer package, push to SDR-Stage",
+      "prerequisites": [
+        "process-content"
+      ]
+    },
+    {
+      "name": "sdr-ingest-deposit",
+      "label": "Call from SDR on completed ingest",
+      "prerequisites": [
+        "sdr-ingest-transfer"
+      ]
+    },
+    {
+      "name": "shelve",
+      "label": "Shelve contents in the Digital Stacks",
+      "prerequisites": [
+        "process-content"
+      ],
+      "lifecycle": "released"
+    },
+    {
+      "name": "cleanup",
+      "label": "Cleanup workspace; make room for more",
+      "prerequisites": [
+        "sdr-ingest-deposit",
+        "shelve"
+      ],
+      "lifecycle": "accessioned"
+    },
+    {
+      "name": "sdr-ingest-archive",
+      "label": "Call from SDR on completed archiving",
+      "prerequisites": [
+        "sdr-ingest-transfer"
+      ],
+      "lifecycle": "archived"
+    }
+  ]
+}

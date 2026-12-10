@@ -1,0 +1,92 @@
+{
+  "name": "dpgImageWF",
+  "processes": [
+    {
+      "name": "initiate",
+      "label": "Object Registered",
+      "lifecycle": "registered",
+      "status": "completed"
+    },
+    {
+      "name": "tracking_db",
+      "label": "Add to DPG tracking database",
+      "prerequisites": [
+        "initiate"
+      ]
+    },
+    {
+      "name": "scan",
+      "label": "Scan",
+      "prerequisites": [
+        "tracking_db"
+      ],
+      "lifecycle": "scanned"
+    },
+    {
+      "name": "completeness",
+      "label": "Completeness Check",
+      "prerequisites": [
+        "scan"
+      ]
+    },
+    {
+      "name": "postprocessing",
+      "label": "Postprocessing",
+      "prerequisites": [
+        "scan"
+      ]
+    },
+    {
+      "name": "imageqc",
+      "label": "Image QC",
+      "prerequisites": [
+        "scan"
+      ],
+      "lifecycle": "imageqced"
+    },
+    {
+      "name": "import_files",
+      "label": "Import Files",
+      "prerequisites": [
+        "imageqc"
+      ],
+      "lifecycle": "imported"
+    },
+    {
+      "name": "md5_gen",
+      "label": "Generate MD5 Checksums",
+      "prerequisites": [
+        "import_files"
+      ]
+    },
+    {
+      "name": "copy_to_assembly",
+      "label": "Transfer to Assembly Workspace",
+      "prerequisites": [
+        "md5_gen"
+      ]
+    },
+    {
+      "name": "md5_verify_assembly",
+      "label": "Verify MD5 Checksums",
+      "prerequisites": [
+        "copy_to_assembly"
+      ]
+    },
+    {
+      "name": "delete_scratch",
+      "label": "Delete files from DPG scratch space",
+      "prerequisites": [
+        "md5_verify_assembly"
+      ]
+    },
+    {
+      "name": "digitized",
+      "label": "Digitization Complete",
+      "prerequisites": [
+        "delete_scratch"
+      ],
+      "lifecycle": "digitized"
+    }
+  ]
+}

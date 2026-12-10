@@ -67,10 +67,10 @@ module Workflow
 
     # @return [Hash<Process>]
     def load_workflow(workflow)
-      doc = Workflow::TemplateLoader.load_as_xml(workflow)
-      raise "Workflow #{workflow} not found" if doc.nil?
+      template = Workflow::TemplateLoader.load(workflow)
+      raise "Workflow #{workflow} not found" if template.nil?
 
-      parser = Workflow::TemplateParser.new(doc)
+      parser = Workflow::TemplateParser.new(template)
       parser.processes.index_by(&:name)
     end
 

@@ -1,0 +1,31 @@
+{
+  "name": "wasCrawlDisseminationWF",
+  "processes": [
+    {
+      "name": "start",
+      "label": "Initiate was crawl disseminationWF of the object",
+      "status": "completed"
+    },
+    {
+      "name": "warc-extractor",
+      "label": "Extracts WARC files from WACZ files",
+      "prerequisites": [
+        "start"
+      ]
+    },
+    {
+      "name": "cdxj-generator",
+      "label": "Generate CDXJ files for WARCs",
+      "prerequisites": [
+        "warc-extractor"
+      ]
+    },
+    {
+      "name": "cdxj-merge",
+      "label": "Merge new CDX into existing pywb CDX file",
+      "prerequisites": [
+        "cdxj-generator"
+      ]
+    }
+  ]
+}

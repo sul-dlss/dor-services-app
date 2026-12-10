@@ -60,7 +60,7 @@ class WorkflowStep < WorkflowApplicationRecord
   def valid_process_for_workflow?
     return false unless valid_workflow?
 
-    wtp = Workflow::TemplateParser.new(Workflow::TemplateLoader.load_as_xml(workflow))
+    wtp = Workflow::TemplateParser.new(Workflow::TemplateLoader.load(workflow))
     wtp.processes.map(&:name).include? process
   end
 

@@ -1,0 +1,61 @@
+{
+  "name": "eemsAccessionWF",
+  "processes": [
+    {
+      "name": "register-object",
+      "label": "Register new objects in DOR",
+      "lifecycle": "registered",
+      "status": "completed"
+    },
+    {
+      "name": "submit-tech-services",
+      "label": "Submit to Tech Services",
+      "prerequisites": [
+        "register-object"
+      ],
+      "lifecycle": "inprocess"
+    },
+    {
+      "name": "eems-transfer",
+      "label": "Transfer content to workspace",
+      "prerequisites": [
+        "submit-tech-services"
+      ]
+    },
+    {
+      "name": "submit-marc",
+      "label": "Send stub MARC record to catalog",
+      "prerequisites": [
+        "eems-transfer"
+      ]
+    },
+    {
+      "name": "check-marc",
+      "label": "Check for creation of MARC record",
+      "prerequisites": [
+        "submit-marc"
+      ]
+    },
+    {
+      "name": "catalog-status",
+      "label": "Monitor status of MARC record for completion",
+      "prerequisites": [
+        "check-marc"
+      ]
+    },
+    {
+      "name": "other-metadata",
+      "label": "Other metadata",
+      "prerequisites": [
+        "catalog-status"
+      ]
+    },
+    {
+      "name": "start-accession",
+      "label": "Start common-accessioning",
+      "prerequisites": [
+        "other-metadata"
+      ]
+    }
+  ]
+}

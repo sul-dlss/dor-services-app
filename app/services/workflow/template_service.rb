@@ -13,13 +13,10 @@ module Workflow
 
     # @return [Array<String>] a list of all workflow template names
     def templates
-      @templates ||= begin
-        files = Dir.glob("#{Workflow::TemplateLoader::WORKFLOWS_DIR}/*.xml")
-        files.filter_map do |file|
-          name = file.sub(%r{#{Workflow::TemplateLoader::WORKFLOWS_DIR}/([^/]*).xml}, '\1')
-          name if Settings.skip_workflows.exclude?(name)
-        end.sort
-      end
+      @templates ||= Workflow::TemplateLoader.template_filepaths.filter_map do |filepath|
+        name = File.basename(filepath, '.json')
+        name if Settings.skip_workflows.exclude?(name)
+      end.sort
     end
 
     # @param [String] workflow_name the name of the workflow to get the template for
@@ -32,8 +29,7 @@ module Workflow
               "Workflow template '#{workflow_name}' not found"
       end
 
-      template = loader.load_as_xml
-      parser = Workflow::TemplateParser.new(template)
+      parser = Workflow::TemplateParser.new(loader.load)
       { 'processes' => parser.processes.map { |process| { 'label' => process.label, 'name' => process.name } } }
     end
   end

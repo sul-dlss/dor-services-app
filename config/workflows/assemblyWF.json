@@ -1,0 +1,44 @@
+{
+  "name": "assemblyWF",
+  "processes": [
+    {
+      "name": "start-assembly",
+      "label": "Initiate assembly of the object"
+    },
+    {
+      "name": "content-metadata-create",
+      "label": "Create structural metadata from stub (from Goobi) if it exists.",
+      "prerequisites": [
+        "start-assembly"
+      ]
+    },
+    {
+      "name": "jp2-create",
+      "label": "Create JP2 derivatives for images in object",
+      "prerequisites": [
+        "content-metadata-create"
+      ]
+    },
+    {
+      "name": "checksum-compute",
+      "label": "Compute and compare checksums for any files referenced in cocina",
+      "prerequisites": [
+        "jp2-create"
+      ]
+    },
+    {
+      "name": "exif-collect",
+      "label": "Calculate and add exif, mimetype, file size and other attributes to each file in cocina",
+      "prerequisites": [
+        "checksum-compute"
+      ]
+    },
+    {
+      "name": "accessioning-initiate",
+      "label": "Initiate workspace and start common accessioning",
+      "prerequisites": [
+        "exif-collect"
+      ]
+    }
+  ]
+}

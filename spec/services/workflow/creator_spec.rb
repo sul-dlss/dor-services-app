@@ -4,12 +4,11 @@ require 'rails_helper'
 
 RSpec.describe Workflow::Creator do
   let(:druid) { 'druid:bb123bb1234' }
-  let(:xml) do
-    workflow_template = Workflow::TemplateLoader.load_as_xml('accessionWF')
-    Workflow::Transformer.initial_workflow(workflow_template)
-  end
-  let(:wf_parser) do
-    Workflow::InitialParser.new(xml)
+  let(:template_parser) { Workflow::TemplateParser.new(Workflow::TemplateLoader.load('accessionWF')) }
+  let(:processes) do
+    template_parser.processes.map do |process|
+      ProcessParser.new(process: process.name, status: 'waiting', lifecycle: process.lifecycle)
+    end
   end
 
   before do
@@ -23,8 +22,8 @@ RSpec.describe Workflow::Creator do
     context 'without context' do
       let(:wf_creator) do
         described_class.new(
-          workflow_id: wf_parser.workflow_id,
-          processes: wf_parser.processes,
+          workflow_id: template_parser.name,
+          processes:,
           version: Version.new(druid:, version: 1)
         )
       end
@@ -56,8 +55,8 @@ RSpec.describe Workflow::Creator do
     context 'with context' do
       let(:wf_creator) do
         described_class.new(
-          workflow_id: wf_parser.workflow_id,
-          processes: wf_parser.processes,
+          workflow_id: template_parser.name,
+          processes:,
           version: Version.new(druid:, version: 1, context: { requireOCR: true, requireTranscript: true })
         )
       end

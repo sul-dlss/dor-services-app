@@ -1,0 +1,26 @@
+{
+  "name": "digitizationWF",
+  "processes": [
+    {
+      "name": "initiate",
+      "label": "Initiate digitization workflow",
+      "lifecycle": "registered",
+      "status": "completed"
+    },
+    {
+      "name": "digitize",
+      "label": "Place-holder step for digitization processes",
+      "prerequisites": [
+        "initiate"
+      ],
+      "lifecycle": "digitized"
+    },
+    {
+      "name": "start-accession",
+      "label": "Start accessioning",
+      "prerequisites": [
+        "digitize"
+      ]
+    }
+  ]
+}
