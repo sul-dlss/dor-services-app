@@ -69,18 +69,27 @@ The system of record (DOR), accessioning, and preservation.
 | `voids` | Form objects (fork of Blanks), used by argo-b3. |
 | `dlss-capistrano` | Shared Capistrano deployment tasks, used by nearly every SDR app. |
 
-## External (not part of SDR, but SDR talks to it)
+## Access
 
-### Access: SDR publishes to these
+Public access to published objects. Managed by the access team; the other areas are managed by the infrastructure team.
+
+### Applications
 
 | Repo | What it is |
 |---|---|
 | `purl-fetcher` | API that receives published objects from SDR (Cocina, files to shelve, release tags) and announces changes to downstream indexers (SearchWorks, EarthWorks) over Kafka. |
-| `purl_fetcher-client` | Ruby client for purl-fetcher, used by DSA, common-accessioning, and Argo. |
-| `purl` | Public landing pages and embeds for published objects (`purl.stanford.edu/<druid>`). |
+| `purl` | PURL pages and embeds for published objects (`purl.stanford.edu/<druid>`). |
 | `stacks` | Public file, image (IIIF), and media delivery for shelved content. |
 | `sdr-metrics-api` | Tracks and queries public usage metrics (views, downloads) for published SDR objects. |
 | `was-pywb` | Configuration for Stanford's pywb (Wayback) replay of web archives. |
+
+### Client libraries
+
+| Repo | What it is |
+|---|---|
+| `purl_fetcher-client` | Ruby client for purl-fetcher, used by DSA, common-accessioning, and Argo. |
+
+## External (not part of SDR, but SDR talks to it)
 
 ### External services
 
@@ -105,6 +114,7 @@ The system of record (DOR), accessioning, and preservation.
 |---|---|
 | `workflow-server-rails` (archived) | Workflow endpoints in DSA |
 | `dor-workflow-client` (archived) | `dor-services-client` workflow methods |
+| `hydrus` (archived) | `happy-heron` (H2), later `hungry-hungry-hippo` (H3) |
 | `happy-heron` (H2) | `hungry-hungry-hippo` (H3) |
 | `hydra_etd` (archived) | `heracles-etd` |
 | `wasapi-downloader` (archived, Java) | `wasapi_client` / was-registrar-app |
