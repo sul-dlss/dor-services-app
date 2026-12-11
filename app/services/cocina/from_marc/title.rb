@@ -138,7 +138,7 @@ module Cocina
 
         nonsort_count = non_sorting ? field.indicator2.to_i : 0
         unless nonsort_count.zero?
-          non_sort = { value: Util.strip_punctuation(title_value[0..(nonsort_count - 1)]),
+          non_sort = { value: title_value[0..(nonsort_count - 1)].rstrip,
                        type: 'nonsorting characters' }
         end
         sortable = { value: Util.strip_punctuation(title_value[nonsort_count..]), type: 'main title' }
