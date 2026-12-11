@@ -1,0 +1,52 @@
+{
+  "name": "preservationIngestWF",
+  "processes": [
+    {
+      "name": "start-ingest",
+      "label": "Initiate preservation ingest workflow",
+      "status": "completed"
+    },
+    {
+      "name": "transfer-object",
+      "label": "Get bagit/Moab deposit bag for new Moab version from (common-accessioning sdrIngestTransfer robot)",
+      "prerequisites": [
+        "start-ingest"
+      ]
+    },
+    {
+      "name": "validate-bag",
+      "label": "Verify the bagit/Moab deposit bag structure of new version",
+      "prerequisites": [
+        "transfer-object"
+      ]
+    },
+    {
+      "name": "update-moab",
+      "label": "Create/update Moab object from deposit bag",
+      "prerequisites": [
+        "validate-bag"
+      ]
+    },
+    {
+      "name": "validate-moab",
+      "label": "Verify the Moab on local disk passes validation, including checksums",
+      "prerequisites": [
+        "update-moab"
+      ]
+    },
+    {
+      "name": "update-catalog",
+      "label": "Create/update Preservation Catalog entry",
+      "prerequisites": [
+        "validate-moab"
+      ]
+    },
+    {
+      "name": "complete-ingest",
+      "label": "Clean up workspace; transfer control back to accessioning",
+      "prerequisites": [
+        "update-catalog"
+      ]
+    }
+  ]
+}

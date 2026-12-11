@@ -1,0 +1,23 @@
+{
+  "name": "wasCrawlPreassemblyWF",
+  "processes": [
+    {
+      "name": "start",
+      "label": "Initiate WAS Crawl Preassembly WF of the object"
+    },
+    {
+      "name": "build-was-crawl-druid-tree",
+      "label": "Build druid-tree and copy the files",
+      "prerequisites": [
+        "start"
+      ]
+    },
+    {
+      "name": "end-was-crawl-preassembly",
+      "label": "End of the WAS Crawl preassembly",
+      "prerequisites": [
+        "build-was-crawl-druid-tree"
+      ]
+    }
+  ]
+}

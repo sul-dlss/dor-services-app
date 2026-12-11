@@ -1,0 +1,71 @@
+{
+  "name": "sdrIngestWF",
+  "processes": [
+    {
+      "name": "start-ingest",
+      "label": "Initiate deposit",
+      "status": "completed"
+    },
+    {
+      "name": "register-sdr",
+      "label": "Verify status of accession workflow",
+      "prerequisites": [
+        "start-ingest"
+      ]
+    },
+    {
+      "name": "transfer-object",
+      "label": "Transfer contents from DOR",
+      "prerequisites": [
+        "register-sdr"
+      ]
+    },
+    {
+      "name": "validate-bag",
+      "label": "Verify the bagit bag structure",
+      "prerequisites": [
+        "transfer-object"
+      ]
+    },
+    {
+      "name": "verify-agreement",
+      "label": "Verify that the governing APO object has been previously ingested",
+      "prerequisites": [
+        "validate-bag"
+      ]
+    },
+    {
+      "name": "complete-deposit",
+      "label": "Store the object on disk in the Moab structure",
+      "prerequisites": [
+        "verify-agreement"
+      ]
+    },
+    {
+      "name": "update-catalog",
+      "label": "Insert data in archive catalog for object and version",
+      "prerequisites": [
+        "complete-deposit"
+      ],
+      "status": "skipped",
+      "skipQueue": true
+    },
+    {
+      "name": "create-replica",
+      "label": "Create the replica tarfile",
+      "prerequisites": [
+        "update-catalog"
+      ],
+      "status": "skipped",
+      "skipQueue": true
+    },
+    {
+      "name": "ingest-cleanup",
+      "label": "Clean up workspace, route back to accession workflow",
+      "prerequisites": [
+        "create-replica",
+        "complete-deposit"
+      ]
+    }
+  ]
+}

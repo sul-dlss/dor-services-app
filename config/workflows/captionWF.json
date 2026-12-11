@@ -1,0 +1,23 @@
+{
+  "name": "captionWF",
+  "processes": [
+    {
+      "name": "start-caption",
+      "label": "Initiate captioning for the object"
+    },
+    {
+      "name": "caption-create",
+      "label": "Generate captions for the audio/video content in the object (if requested and possible)",
+      "prerequisites": [
+        "start-caption"
+      ]
+    },
+    {
+      "name": "end-caption",
+      "label": "Complete captioning tasks for the object",
+      "prerequisites": [
+        "caption-create"
+      ]
+    }
+  ]
+}

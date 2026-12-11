@@ -1,0 +1,93 @@
+{
+  "name": "accessionWF",
+  "processes": [
+    {
+      "name": "start-accession",
+      "label": "Start Accessioning",
+      "lifecycle": "submitted"
+    },
+    {
+      "name": "stage",
+      "label": "Copies files (when present) from staging",
+      "prerequisites": [
+        "start-accession"
+      ]
+    },
+    {
+      "name": "technical-metadata",
+      "label": "Creates the technical metadata by calling technical-metadata-service, only for item objects with files",
+      "prerequisites": [
+        "stage"
+      ]
+    },
+    {
+      "name": "shelve",
+      "label": "Shelve content in Digital Stacks",
+      "prerequisites": [
+        "stage"
+      ]
+    },
+    {
+      "name": "publish",
+      "label": "Sends metadata to PURL (but it may be updated by releaseWF)",
+      "prerequisites": [
+        "shelve"
+      ],
+      "lifecycle": "published"
+    },
+    {
+      "name": "release-initiate",
+      "label": "Initiate releaseWF",
+      "prerequisites": [
+        "publish"
+      ]
+    },
+    {
+      "name": "update-doi",
+      "label": "Update DOI Metadata",
+      "prerequisites": [
+        "publish"
+      ]
+    },
+    {
+      "name": "update-orcid-work",
+      "label": "Update ORCID work",
+      "prerequisites": [
+        "publish"
+      ]
+    },
+    {
+      "name": "sdr-ingest-transfer",
+      "label": "Initiate Ingest into Preservation",
+      "prerequisites": [
+        "publish"
+      ]
+    },
+    {
+      "name": "sdr-ingest-received",
+      "label": "Signal from SDR that object has been received",
+      "lifecycle": "deposited",
+      "skipQueue": true
+    },
+    {
+      "name": "reset-workspace",
+      "label": "Reset workspace by renaming the druid-tree to a versioned directory",
+      "prerequisites": [
+        "technical-metadata",
+        "sdr-ingest-received",
+        "publish",
+        "shelve"
+      ]
+    },
+    {
+      "name": "end-accession",
+      "label": "Start text extraction workflows as needed",
+      "prerequisites": [
+        "update-doi",
+        "update-orcid-work",
+        "reset-workspace"
+      ],
+      "lifecycle": "accessioned"
+    }
+  ]
+}

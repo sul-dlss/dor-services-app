@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 module Workflow
-  # Parsing Workflow XML
+  # Creates the workflow steps for a new workflow
   class Creator
     attr_reader :version
 

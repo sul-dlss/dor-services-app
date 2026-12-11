@@ -1,0 +1,37 @@
+{
+  "name": "releaseWF",
+  "processes": [
+    {
+      "name": "start",
+      "label": "Initiate item release of the object"
+    },
+    {
+      "name": "release-members",
+      "label": "Determine which items to release",
+      "prerequisites": [
+        "start"
+      ]
+    },
+    {
+      "name": "release-publish",
+      "label": "Determines which items to republish",
+      "prerequisites": [
+        "release-members"
+      ]
+    },
+    {
+      "name": "update-marc",
+      "label": "Generates catalog record with PURL URI",
+      "prerequisites": [
+        "release-publish"
+      ]
+    },
+    {
+      "name": "update-holdings",
+      "label": "Updates or creates holdings record for SDR",
+      "prerequisites": [
+        "update-marc"
+      ]
+    }
+  ]
+}

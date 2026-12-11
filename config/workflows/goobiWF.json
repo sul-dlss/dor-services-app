@@ -1,0 +1,24 @@
+{
+  "name": "goobiWF",
+  "processes": [
+    {
+      "name": "register",
+      "label": "Register an object",
+      "lifecycle": "registered",
+      "status": "completed"
+    },
+    {
+      "name": "start",
+      "label": "Initiate goobi workflow for the object",
+      "status": "completed",
+      "skipQueue": true
+    },
+    {
+      "name": "goobi-notify",
+      "label": "Notify goobi of object registration",
+      "prerequisites": [
+        "start"
+      ]
+    }
+  ]
+}

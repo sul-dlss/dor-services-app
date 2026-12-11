@@ -1,0 +1,36 @@
+{
+  "name": "hydrusAssemblyWF",
+  "processes": [
+    {
+      "name": "start-deposit",
+      "label": "Initiate assembly of the hydrus object",
+      "lifecycle": "registered",
+      "status": "completed",
+      "skipQueue": true
+    },
+    {
+      "name": "submit",
+      "label": "Start hydrus deposit",
+      "prerequisites": [
+        "start-deposit"
+      ],
+      "skipQueue": true
+    },
+    {
+      "name": "approve",
+      "label": "Hydrus object approval",
+      "prerequisites": [
+        "submit"
+      ],
+      "skipQueue": true
+    },
+    {
+      "name": "start-assembly",
+      "label": "Start assemblyWF",
+      "prerequisites": [
+        "submit"
+      ],
+      "skipQueue": true
+    }
+  ]
+}

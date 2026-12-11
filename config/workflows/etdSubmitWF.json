@@ -1,0 +1,73 @@
+{
+  "name": "etdSubmitWF",
+  "processes": [
+    {
+      "name": "register-object",
+      "label": "Register object in DOR",
+      "lifecycle": "registered",
+      "status": "completed",
+      "skipQueue": true
+    },
+    {
+      "name": "submit",
+      "label": "Student submits completed ETD",
+      "skipQueue": true
+    },
+    {
+      "name": "reader-approval",
+      "label": "Faculty reader(s) have approved (signal from PeopleSoft)",
+      "skipQueue": true
+    },
+    {
+      "name": "registrar-approval",
+      "label": "Final Registrar approval (signal from PeopleSoft)",
+      "skipQueue": true
+    },
+    {
+      "name": "submit-marc",
+      "label": "Create stub MARC record for catalog and write it to catalog/ILS.",
+      "prerequisites": [
+        "registrar-approval"
+      ],
+      "skipQueue": true
+    },
+    {
+      "name": "check-marc",
+      "label": "Confirms that MARC record has been loaded into catalog/ILS; if so, updates identityMetadata with catalog record ID and ETD agreement.",
+      "prerequisites": [
+        "submit-marc"
+      ],
+      "skipQueue": true
+    },
+    {
+      "name": "catalog-status",
+      "label": "Check to see if cataloging is done in catalog/ILS; run via cron",
+      "prerequisites": [
+        "check-marc"
+      ],
+      "skipQueue": true
+    },
+    {
+      "name": "other-metadata",
+      "label": "Update descMetadata from catalog, generate content metadata, rights metadata, create a tag.",
+      "prerequisites": [
+        "catalog-status"
+      ],
+      "skipQueue": true
+    },
+    {
+      "name": "start-accession",
+      "label": "Transfer control to Common Accessioning",
+      "prerequisites": [
+        "other-metadata"
+      ],
+      "skipQueue": true
+    },
+    {
+      "name": "binder-transfer",
+      "label": "No longer used.  (Transfer PDF to binder drop off directory for bound physical copy)",
+      "status": "skipped",
+      "skipQueue": true
+    }
+  ]
+}

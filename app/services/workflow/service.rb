@@ -109,15 +109,14 @@ module Workflow
     # @param [Hash] context
     # @param [String] lane_id
     def create(workflow_name:, version:, context: nil, lane_id: nil)
-      template = Workflow::TemplateLoader.load_as_xml(workflow_name)
+      template = Workflow::TemplateLoader.load(workflow_name)
       raise Workflow::Service::Exception, 'Unknown workflow' if template.nil?
 
-      initial_workflow = Workflow::Transformer.initial_workflow(template, lane_id)
-      initial_parser = Workflow::InitialParser.new(initial_workflow)
+      template_parser = Workflow::TemplateParser.new(template)
 
       Workflow::Creator.new(
-        workflow_id: initial_parser.workflow_id,
-        processes: initial_parser.processes,
+        workflow_id: template_parser.name,
+        processes: initial_processes(template_parser:, lane_id:),
         version: Version.new(
           druid:,
           version:,
@@ -157,6 +156,18 @@ module Workflow
     private
 
     attr_reader :druid
+
+    # @return [Array<ProcessParser>] a parser for each process in the template, in its initial state
+    def initial_processes(template_parser:, lane_id:)
+      template_parser.processes.map do |process|
+        ProcessParser.new(
+          process: process.name,
+          status: process.status || 'waiting',
+          lane_id:,
+          lifecycle: process.lifecycle
+        )
+      end
+    end
 
     def build_workflow(builder:, workflow_name:, steps:)
       builder.workflow(id: workflow_name, objectId: druid) do

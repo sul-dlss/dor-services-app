@@ -1,49 +1,45 @@
 # frozen_string_literal: true
 
 module Workflow
-  # Loading workflow templates
+  # Looks up workflow templates (config/workflows/*.json).
   class TemplateLoader
-    WORKFLOWS_DIR = Rails.root.join('config/workflows').freeze
+    # Templates change only with a deploy, so they're parsed once, when the class loads
+    # (at boot in production, which eager loads). Keyed by workflow name (the file name without .json).
+    TEMPLATES = Rails.root.glob('config/workflows/*.json').to_h do |path|
+      [path.basename('.json').to_s, JSON.parse(path.read, freeze: true)]
+    end.freeze
 
-    # Loads a workflow template from file as XML
     # @param [String] workflow_name name/id of workflow, e.g., accessionWF
-    # @return [Nokogiri::XML::Document or nil] the workflow as XML or nil if not found
-    def self.load_as_xml(workflow_name)
-      new(workflow_name).load_as_xml
+    # @return [Hash or nil] the workflow template or nil if not found
+    def self.load(workflow_name)
+      new(workflow_name).load
     end
 
-    @cache = {}
-    class << self
-      attr_reader :cache
+    # @return [Array<String>] the names of all workflow templates
+    def self.workflow_names
+      templates.keys
+    end
+
+    # @return [Hash<String, Hash>] all workflow templates (frozen), keyed by workflow name
+    def self.templates
+      TEMPLATES
     end
 
     # @param [String] workflow_name name/id of workflow, e.g., accessionWF
     def initialize(workflow_name)
       @workflow_name = workflow_name
-      self.class.cache[workflow_name] ||= load
     end
 
-    # @return [String or nil] the filepath of the workflow file or nil if not found
-    def workflow_filepath
-      @workflow_filepath ||= "#{WORKFLOWS_DIR}/#{workflow_name}.xml"
-    end
-
-    # @return [boolean] true if the workflow file is found
+    # @return [boolean] true if the workflow template is found
     def exists?
-      self.class.cache[workflow_name].present?
+      load.present?
     end
 
-    # @return [Nokogiri::XML::Document or nil] contents of the workflow file as XML or nil if not found
-    def load_as_xml
-      self.class.cache[workflow_name]
+    # @return [Hash or nil] the workflow template or nil if not found
+    def load
+      self.class.templates[workflow_name]
     end
 
     attr_reader :workflow_name
-
-    private
-
-    def load
-      File.exist?(workflow_filepath) ? Nokogiri::XML(File.read(workflow_filepath)) : nil
-    end
   end
 end

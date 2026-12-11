@@ -140,6 +140,11 @@ Dor::Services::Client.object('druid:bb408qn5061').events.create(type: 'ocr_succe
 
 ### Conventions
 
+API JSON keys:
+* Use camelCase for request and response JSON keys (e.g., `workflowName`, `laneId`, `activeVersion`).
+* Event `data` keys are the exception: they stay snake_case (see below).
+* Existing endpoints with snake_case keys are not renamed.
+
 Event types:
 * Use snake_case (a few older types use hyphens, e.g., `cleanup-workspace`; don't follow them).
 * Prefix types created outside of DSA with the application name (e.g., `h3_review_approved`, `argo_permission_created`, `earthworks_indexing_success`) unless the type is shared by several applications (e.g., `indexing_success`, distinguished by `target`).
@@ -200,7 +205,11 @@ There also must be a sidekiq process to handle the DSA robot queues. For example
 ## Workflows
 The previous independent Rails-based workflow service has been [merged into Dor Services App](https://github.com/sul-dlss-labs/engineering-design-adrs/blob/main/0023-merge-workflow-service.md), and access to it's methods are provided by dor-services-client. The workflow database and robot queues continue to be separate from DSA (meaning that there are separate Postgres and Redis servers for workflow; DSA uses [Rail's multi-database support](https://guides.rubyonrails.org/active_record_multiple_databases.html) and [separate Sidekiq configuration](https://github.com/sul-dlss/dor-services-app/blob/main/config/initializers/sidekiq.rb)).
 
-The workflows are defined by xml templates which are stored in [config/workflows](https://github.com/sul-dlss/dor-services-app/tree/main/config/workflows).  The templates define a dependency graph. When all prerequisites for a step are complete, the step is marked as "queued" and a corresponding job is pushed into Sidekiq.  Some steps are are marked `skip-queue="true"` which means they are merely logged events and do not kick off a Sidekiq process.
+The workflows are defined by JSON workflow templates stored in [config/workflows](https://github.com/sul-dlss/dor-services-app/tree/main/config/workflows), one file per workflow, named for the workflow (e.g., `accessionWF.json`). The templates define a dependency graph. When all prerequisites for a step are complete, the step is marked as "queued" and a corresponding job is pushed into Sidekiq. Some steps are marked `"skipQueue": true`, which means they are merely logged events and do not kick off a Sidekiq process.
+
+[config/workflow_template.schema.json](config/workflow_template.schema.json) is the JSON Schema for the templates and describes each field. `spec/config/workflow_templates_spec.rb` validates every template against it, and also checks that process names are unique, that each prerequisite names a process in the same template, and that each file name matches the template's `name`. Nothing validates templates at runtime, so run that spec after editing a template.
+
+`Workflow::TemplateLoader` parses every template once, when the class loads: at boot in production, and again on code reload in development.
 
 
 ### Sidekiq Jobs

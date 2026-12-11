@@ -163,17 +163,18 @@ indexer:
 # They are omitted from indexing in wps field by WorkflowSolrDocument
 # and are not returned by Workflow::TemplateService.templates.
 # Note that some of these workflows are still in use and are still indexed in other fields.
-skip_workflows: -accession2WF
-  -sdrMigrationWF
-  -dpgImageWF
-  -sdrAuditWF
-  -swIndexWF
-  -googleScannedBookWF
-  -eemsAccessionWF
-  -gisDiscoveryWF
-  -gisDeliveryWF
-  -etdSubmitWF
-  -hydrusAssemblyWF
-  -disseminationWF
-  -registrationWF
-  -versioningWF
+skip_workflows:
+  - accession2WF
+  - sdrMigrationWF
+  - dpgImageWF
+  - sdrAuditWF
+  - swIndexWF
+  - googleScannedBookWF
+  - eemsAccessionWF
+  - gisDiscoveryWF
+  - gisDeliveryWF
+  - etdSubmitWF
+  - hydrusAssemblyWF
+  - disseminationWF
+  - registrationWF
+  - versioningWF

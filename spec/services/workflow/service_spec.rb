@@ -117,6 +117,53 @@ RSpec.describe Workflow::Service do
       end.to change(WorkflowStep, :count).by(3)
       expect(Workflow::NextStepService).to have_received(:enqueue_next_steps).once
     end
+
+    it 'creates a waiting step in the lane for each process' do
+      described_class.create(druid:, workflow_name:, version:, context:, lane_id:)
+      steps = WorkflowStep.where(druid:, workflow: workflow_name).order(:id)
+      expect(steps.map { |step| [step.process, step.status, step.lane_id, step.lifecycle, step.version] }).to eq [
+        ['start', 'waiting', 'low', nil, 1],
+        ['build-was-crawl-druid-tree', 'waiting', 'low', nil, 1],
+        ['end-was-crawl-preassembly', 'waiting', 'low', nil, 1]
+      ]
+    end
+
+    context 'when the template gives a starting status and lifecycle' do
+      let(:workflow_name) { 'registrationWF' }
+
+      it 'creates the step with them, in the default lane' do
+        described_class.create(druid:, workflow_name:, version:)
+        step = WorkflowStep.find_by!(druid:, workflow: workflow_name)
+        expect(step).to have_attributes(process: 'register', status: 'completed', lane_id: 'default',
+                                        lifecycle: 'registered')
+      end
+    end
+
+    context 'when the template starts a process as skipped' do
+      let(:workflow_name) { 'etdSubmitWF' }
+
+      let(:template_statuses) do
+        Workflow::TemplateLoader.load(workflow_name)['processes'].to_h do |process|
+          [process['name'], process.fetch('status', 'waiting')]
+        end
+      end
+
+      it 'creates each step in the status the template gives, or waiting' do
+        described_class.create(druid:, workflow_name:, version:)
+        statuses = WorkflowStep.where(druid:, workflow: workflow_name).pluck(:process, :status).to_h
+        expect(statuses).to eq template_statuses
+        expect(statuses['binder-transfer']).to eq 'skipped'
+      end
+    end
+
+    context 'when the workflow is unknown' do
+      let(:workflow_name) { 'unknownWF' }
+
+      it 'raises' do
+        expect { described_class.create(druid:, workflow_name:, version:) }
+          .to raise_error(Workflow::Service::Exception, 'Unknown workflow')
+      end
+    end
   end
 
   describe '#delete' do

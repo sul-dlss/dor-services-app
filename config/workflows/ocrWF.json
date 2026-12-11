@@ -1,0 +1,65 @@
+{
+  "name": "ocrWF",
+  "processes": [
+    {
+      "name": "start-ocr",
+      "label": "Initiate OCR for the object"
+    },
+    {
+      "name": "fetch-files",
+      "label": "Copy files for OCR from Preservation",
+      "prerequisites": [
+        "start-ocr"
+      ]
+    },
+    {
+      "name": "xml-ticket-create",
+      "label": "Create the XML ticket for ABBYY",
+      "prerequisites": [
+        "fetch-files"
+      ]
+    },
+    {
+      "name": "ocr-create",
+      "label": "Wait for ABBYY to generate OCR for files",
+      "prerequisites": [
+        "xml-ticket-create"
+      ]
+    },
+    {
+      "name": "split-ocr-xml",
+      "label": "Split full document OCR XML into page level OCR XML",
+      "prerequisites": [
+        "ocr-create"
+      ]
+    },
+    {
+      "name": "stage-files",
+      "label": "Move new OCR files to workspace",
+      "prerequisites": [
+        "split-ocr-xml"
+      ]
+    },
+    {
+      "name": "update-cocina",
+      "label": "Add new OCR files to cocina structural with correct attributes",
+      "prerequisites": [
+        "stage-files"
+      ]
+    },
+    {
+      "name": "ocr-workspace-cleanup",
+      "label": "Cleanup empty folders from OCR/ABBYY workspace",
+      "prerequisites": [
+        "update-cocina"
+      ]
+    },
+    {
+      "name": "end-ocr",
+      "label": "Complete OCR tasks for the object",
+      "prerequisites": [
+        "ocr-workspace-cleanup"
+      ]
+    }
+  ]
+}

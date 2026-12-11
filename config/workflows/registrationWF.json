@@ -1,0 +1,11 @@
+{
+  "name": "registrationWF",
+  "processes": [
+    {
+      "name": "register",
+      "label": "Register an object",
+      "lifecycle": "registered",
+      "status": "completed"
+    }
+  ]
+}

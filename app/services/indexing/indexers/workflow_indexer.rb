@@ -4,7 +4,7 @@ module Indexing
   module Indexers
     # Indexes the object's state for each process in a single workflow
     class WorkflowIndexer
-      # @param [Workflow::Response::Workflow] workflow the workflow document to index
+      # @param [Workflow::WorkflowResponse] workflow the workflow to index
       def initialize(workflow:)
         @workflow = workflow
       end

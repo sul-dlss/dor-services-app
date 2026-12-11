@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-# Controller for workflow lifecycles
+# Controller for workflows
 class WorkflowsController < WorkflowApplicationController
   before_action :validate_from_openapi, only: :batch_errors
 

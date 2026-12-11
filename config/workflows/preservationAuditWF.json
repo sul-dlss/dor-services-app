@@ -1,0 +1,15 @@
+{
+  "name": "preservationAuditWF",
+  "processes": [
+    {
+      "name": "moab-valid",
+      "label": "Moab validation errors",
+      "skipQueue": true
+    },
+    {
+      "name": "preservation-audit",
+      "label": "preservation object audit errors",
+      "skipQueue": true
+    }
+  ]
+}

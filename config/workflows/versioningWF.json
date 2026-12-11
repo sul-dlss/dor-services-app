@@ -1,0 +1,11 @@
+{
+  "name": "versioningWF",
+  "processes": [
+    {
+      "name": "start-version",
+      "label": "Initiate new version of the object",
+      "lifecycle": "opened",
+      "status": "completed"
+    }
+  ]
+}

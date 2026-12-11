@@ -1,0 +1,59 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/sul-dlss/dor-services-app/blob/main/config/workflow_template.schema.json",
+  "title": "Workflow template",
+  "description": "Defines a workflow: its processes and the prerequisites that order them. Creating a workflow for an object version creates one workflow step per process.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["name", "processes"],
+  "properties": {
+    "name": {
+      "description": "The workflow name, e.g., accessionWF. Must match the template's file name (without .json).",
+      "type": "string",
+      "minLength": 1
+    },
+    "processes": {
+      "description": "The processes in the workflow, in order. The first process is the one from which next steps are first enqueued. A template with no processes exists only so that the workflow can be indexed.",
+      "type": "array",
+      "items": { "$ref": "#/$defs/process" }
+    }
+  },
+  "$defs": {
+    "process": {
+      "description": "A process (step) in the workflow.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "label"],
+      "properties": {
+        "name": {
+          "description": "The process name, unique within the workflow, e.g., shelve. Also names the robot that performs it.",
+          "type": "string",
+          "minLength": 1
+        },
+        "label": {
+          "description": "A human-readable description of the process.",
+          "type": "string"
+        },
+        "prerequisites": {
+          "description": "Names of processes in this workflow that must be completed (or skipped) before this process is queued.",
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 },
+          "uniqueItems": true
+        },
+        "lifecycle": {
+          "description": "The milestone recorded when this process is completed, e.g., accessioned.",
+          "type": "string",
+          "minLength": 1
+        },
+        "status": {
+          "description": "The status the process starts in when the workflow is created. Omitted means waiting.",
+          "enum": ["completed", "skipped"]
+        },
+        "skipQueue": {
+          "description": "When true, the process is never queued for a robot: something outside the workflow marks it completed (e.g., a signal from another system).",
+          "type": "boolean"
+        }
+      }
+    }
+  }
+}

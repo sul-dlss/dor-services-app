@@ -1,0 +1,37 @@
+{
+  "name": "wasSeedPreassemblyWF",
+  "processes": [
+    {
+      "name": "start",
+      "label": "Initiate WAS Seed Preassembly WF of the object"
+    },
+    {
+      "name": "desc-metadata-generator",
+      "label": "Generate desc metadata",
+      "prerequisites": [
+        "start"
+      ]
+    },
+    {
+      "name": "thumbnail-generator",
+      "label": "Generate thumbnail for the seed URI",
+      "prerequisites": [
+        "desc-metadata-generator"
+      ]
+    },
+    {
+      "name": "content-metadata-generator",
+      "label": "Generate content metadata",
+      "prerequisites": [
+        "thumbnail-generator"
+      ]
+    },
+    {
+      "name": "end-was-seed-preassembly",
+      "label": "End of the WAS Seed preassembly",
+      "prerequisites": [
+        "content-metadata-generator"
+      ]
+    }
+  ]
+}

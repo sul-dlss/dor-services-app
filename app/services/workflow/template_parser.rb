@@ -3,32 +3,37 @@
 module Workflow
   # Parsing workflow template
   class TemplateParser
-    attr_reader :workflow_doc
+    attr_reader :template
 
-    Process = Struct.new(:name, :label, :prerequisites, :skip_queue)
+    # status is nil when the process starts as waiting.
+    Process = Struct.new(:name, :label, :prerequisites, :lifecycle, :status, :skip_queue)
 
-    # @param [Nokogiri::XML::Document] Workflow template as XML
-    def initialize(workflow_doc)
-      @workflow_doc = workflow_doc
+    # @param [Hash] template workflow template, as loaded by Workflow::TemplateLoader
+    def initialize(template)
+      @template = template
     end
 
+    # @return [String] the workflow name
+    def name
+      template.fetch('name')
+    end
+
+    # @return [Array<Process>]
     def processes
-      workflow.xpath('process').map { |process_node| build_process(process_node) }
+      template.fetch('processes').map { |process| build_process(process) }
     end
 
     private
 
-    def build_process(process_node)
+    def build_process(process)
       Process.new(
-        name: process_node['name'],
-        label: process_node.xpath('label').text,
-        prerequisites: process_node.xpath('prereq').map(&:text),
-        skip_queue: ActiveModel::Type::Boolean.new.cast(process_node['skip-queue'])
+        name: process.fetch('name'),
+        label: process.fetch('label'),
+        prerequisites: process.fetch('prerequisites', []),
+        lifecycle: process['lifecycle'],
+        status: process['status'],
+        skip_queue: process.fetch('skipQueue', false)
       )
-    end
-
-    def workflow
-      workflow_doc.xpath('//workflow-def')
     end
   end
 end

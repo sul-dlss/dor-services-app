@@ -1,0 +1,30 @@
+{
+  "name": "gisDerivativeWF",
+  "processes": [
+    {
+      "name": "start-gis-derivative-workflow",
+      "label": "Initiate derivative workflow for the object"
+    },
+    {
+      "name": "fetch-files",
+      "label": "Fetch needed files from preservation",
+      "prerequisites": [
+        "start-gis-derivative-workflow"
+      ]
+    },
+    {
+      "name": "create-derivatives",
+      "label": "Create derivatives",
+      "prerequisites": [
+        "fetch-files"
+      ]
+    },
+    {
+      "name": "start-accession-workflow",
+      "label": "Initiate accession workflow for the object",
+      "prerequisites": [
+        "create-derivatives"
+      ]
+    }
+  ]
+}

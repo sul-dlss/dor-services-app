@@ -1,0 +1,59 @@
+{
+  "name": "gisDeliveryWF",
+  "processes": [
+    {
+      "name": "start-gis-delivery-workflow",
+      "label": "Initiate delivery workflow for the object",
+      "status": "completed"
+    },
+    {
+      "name": "load-vector",
+      "label": "Load vector data into PostGIS database",
+      "prerequisites": [
+        "start-gis-delivery-workflow"
+      ]
+    },
+    {
+      "name": "load-raster",
+      "label": "Load raster into GeoTIFF data store",
+      "prerequisites": [
+        "load-vector"
+      ]
+    },
+    {
+      "name": "load-geoserver",
+      "label": "Load layers into GeoServer",
+      "prerequisites": [
+        "load-raster"
+      ]
+    },
+    {
+      "name": "reset-geowebcache",
+      "label": "Reset GeoWebCache for the layer",
+      "prerequisites": [
+        "load-geoserver"
+      ]
+    },
+    {
+      "name": "finish-gis-delivery-workflow",
+      "label": "Finalize delivery workflow for the object",
+      "prerequisites": [
+        "reset-geowebcache"
+      ]
+    },
+    {
+      "name": "metadata-cleanup",
+      "label": "Clean up staged object metadata",
+      "prerequisites": [
+        "finish-gis-delivery-workflow"
+      ]
+    },
+    {
+      "name": "start-accession-workflow",
+      "label": "Initiate accession workflow for the object",
+      "prerequisites": [
+        "metadata-cleanup"
+      ]
+    }
+  ]
+}
