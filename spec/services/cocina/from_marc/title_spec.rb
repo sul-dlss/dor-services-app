@@ -68,6 +68,73 @@ RSpec.describe Cocina::FromMarc::Title do
       end
     end
 
+    context 'with non-sorting characters that are punctuation (ind2)' do
+      # See mb127bq5886
+      let(:marc_hash) do
+        {
+          'fields' => [
+            { '245' => { 'ind1' => '1', 'ind2' => '1',
+                         'subfields' => [{ 'a' => '[Photographs of the Stanford campus]' }] } }
+          ]
+        }
+      end
+
+      it 'retains the punctuation in the non-sorting characters' do
+        expect(build).to eq([
+                              {
+                                structuredValue: [
+                                  { value: '[', type: 'nonsorting characters' },
+                                  { value: 'Photographs of the Stanford campus]', type: 'main title' }
+                                ]
+                              }
+                            ])
+      end
+    end
+
+    context 'with non-sorting characters ending in an apostrophe (ind2)' do
+      let(:marc_hash) do
+        {
+          'fields' => [
+            { '245' => { 'ind1' => '1', 'ind2' => '2',
+                         'subfields' => [{ 'a' => "L'étranger /" }, { 'c' => 'Albert Camus.' }] } }
+          ]
+        }
+      end
+
+      it 'retains the apostrophe in the non-sorting characters' do
+        expect(build).to eq([
+                              {
+                                structuredValue: [
+                                  { value: "L'", type: 'nonsorting characters' },
+                                  { value: 'étranger', type: 'main title' }
+                                ]
+                              }
+                            ])
+      end
+    end
+
+    context 'with non-sorting characters ending in a hyphen (ind2)' do
+      let(:marc_hash) do
+        {
+          'fields' => [
+            { '245' => { 'ind1' => '1', 'ind2' => '3',
+                         'subfields' => [{ 'a' => 'al-Kitāb.' }] } }
+          ]
+        }
+      end
+
+      it 'retains the hyphen in the non-sorting characters' do
+        expect(build).to eq([
+                              {
+                                structuredValue: [
+                                  { value: 'al-', type: 'nonsorting characters' },
+                                  { value: 'Kitāb.', type: 'main title' }
+                                ]
+                              }
+                            ])
+      end
+    end
+
     context 'with a 245a and empty non-sorting (ind2)' do
       let(:marc_hash) do
         {
