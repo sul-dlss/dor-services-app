@@ -10,16 +10,6 @@ class DruidMinter
   # Commits on its own, so do not call inside a transaction that could roll back.
   # @return [String] druid with the druid: prefix
   def self.mint
-    Settings.enabled_features.local_druid_minting ? mint_locally : mint_with_suri
-  end
-
-  # @return [String] a random druid, such as druid:bc123df4567
-  def self.generate
-    chars = Array.new(2) { letter } + Array.new(3) { digit } + Array.new(2) { letter } + Array.new(4) { digit }
-    "druid:#{chars.join}"
-  end
-
-  def self.mint_locally
     MAX_ATTEMPTS.times do
       druid = generate
       return druid if MintedDruid.record(druid)
@@ -27,12 +17,10 @@ class DruidMinter
     raise Error, "Unable to mint an unused druid after #{MAX_ATTEMPTS} attempts"
   end
 
-  # Records suri's druids locally until local minting is enabled.
-  def self.mint_with_suri
-    druid = SuriService.mint_id
-    raise Error, "Suri minted #{druid}, which was already minted" unless MintedDruid.record(druid)
-
-    druid
+  # @return [String] a random druid, such as druid:bc123df4567
+  def self.generate
+    chars = Array.new(2) { letter } + Array.new(3) { digit } + Array.new(2) { letter } + Array.new(4) { digit }
+    "druid:#{chars.join}"
   end
 
   def self.letter
@@ -43,5 +31,5 @@ class DruidMinter
     SecureRandom.random_number(10)
   end
 
-  private_class_method :mint_locally, :mint_with_suri, :letter, :digit
+  private_class_method :letter, :digit
 end
