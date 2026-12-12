@@ -11,7 +11,7 @@ RSpec.describe CocinaDisplayRecordBuilder do
     it 'builds a record without structural metadata' do
       expect(record).to be_a(CocinaDisplay::CocinaRecord)
       expect(record.primary_title.to_s).to eq 'Test DRO'
-      expect(record.cocina_doc).not_to have_key('structural')
+      expect(record.cocina).not_to have_key('structural')
     end
   end
 
@@ -20,7 +20,7 @@ RSpec.describe CocinaDisplayRecordBuilder do
 
     it 'builds a record without structural metadata' do
       expect(record.primary_title.to_s).to eq 'Invalid DRO'
-      expect(record.cocina_doc).not_to have_key('structural')
+      expect(record.cocina).not_to have_key('structural')
     end
   end
 
