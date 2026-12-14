@@ -158,8 +158,8 @@ Data keys (snake_case):
 | `invoked_by` | The application or user / token that caused the event (e.g., `preservation-catalog`, `indexer`). |
 | `who` | The sunetid of the user who performed the action. |
 | `description` | A human-readable description (e.g., a version description). |
-| `version` | The object (repository object) version, as a string. |
-| `user_version` | The user version, as a string. |
+| `version` | The object version, as a string. |
+| `user_version` | The public version, as a string. |
 | `message` / `error` | A description of why something was skipped or failed. |
 | `context` | Additional details about an error. |
 | `target` | The system being acted on (e.g., `Searchworks` for indexing events). |
@@ -384,9 +384,9 @@ RAILS_ENV=production bin/rake dsa:embargo_release
 ```shell
 # Open a new version from an existing version
 RAILS_ENV=production bin/rake dsa:open_version[druid,description,from_version]
-# Closes a repository object without changing a user version
+# Closes an object's open version without changing a public version
 RAILS_ENV=production bin/rake dsa:close_version[druid]
-# Move a user version
+# Move a public version
 RAILS_ENV=production bin/rake dsa:move_user_version[druid,user_version,to_version]
 ```
 
