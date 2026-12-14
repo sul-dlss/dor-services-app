@@ -3,7 +3,7 @@
 module Indexing
   module Indexers
     # Indexes the rights metadata
-    class RightsMetadataIndexer
+    class RightsMetadataIndexer # rubocop:disable Metrics/ClassLength
       # This should be kept in sync with https://github.com/sul-dlss/argo-b3/blob/main/app/services/constants.rb
       LICENSES = {
         'https://cocina.sul.stanford.edu/licenses/none' => { # Only used in some legacy ETDs.
@@ -135,6 +135,9 @@ module Indexing
         {
           'copyright_ssim' => cocina.access.copyright,
           'use_statement_ssim' => cocina.access.useAndReproductionStatement,
+          # Access statements for keyword search: unstemmed for precision, stemmed for recall
+          'access_text_unstemmed_im' => access_search_text, # unstemmed for precision (e.g., emails, URLs)
+          'access_tenim' => access_search_text, # English-stemmed for recall
           'use_license_machine_ssidv' => license_value(:code),
           'use_license_label_uri_ssidv' => license_label_uri,
           'use_license_label_ss' => license_value(:label),
@@ -144,6 +147,14 @@ module Indexing
       end
 
       private
+
+      def access_search_text
+        @access_search_text ||= [
+          cocina.access.copyright,
+          cocina.access.useAndReproductionStatement,
+          cocina.access.try(:embargo)&.useAndReproductionStatement
+        ].compact_blank.uniq.presence
+      end
 
       def rights_description
         return Indexing::Builders::CollectionRightsDescriptionBuilder.build(cocina) if cocina.collection?
