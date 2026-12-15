@@ -3,7 +3,7 @@
 module Migrators
   # Produces the original and migrated cocina for an object's head version, given as a cocina hash (e.g., a line
   # of a bin/export-cocina-head-versions dump). Nothing is read from or written to the database, so this can run
-  # locally against a downloaded dump. Used by bin/export-migrated-cocina to create before/after datasets for
+  # locally against a downloaded dump. Used by bin/preview-cocina-migration to create before/after datasets for
   # checking the effect of a migration on consumers (e.g., cocina_display).
   #
   # Because the dump does not record whether a version is open, the head version is treated as closed (the usual

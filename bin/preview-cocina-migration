@@ -1,10 +1,10 @@
 #!/usr/bin/env ruby
 # frozen_string_literal: true
 
-# Exports the head version of objects before and after applying a migrator, reading from a dump created by
-# bin/export-cocina-head-versions (e.g., from /dor/cocina_dump). Nothing is read from or written to the database,
-# so this can be run locally. Produces a pair of JSONL (zstd compressed) files with one cocina object per line,
-# in the same format as the dump, plus a CSV report of migration statuses.
+# Previews a migration: writes the head version of objects before and after applying a migrator, reading from a
+# dump created by bin/export-cocina-head-versions (e.g., from /dor/cocina_dump). Nothing is read from or written to
+# the database, so this can be run locally. Produces a pair of JSONL (zstd compressed) files with one cocina object
+# per line, in the same format as the dump, plus a CSV report of migration statuses.
 #
 # Because both files are written from the same dump, they can be compared record-by-record (e.g., by rendering
 # each through cocina_display).
@@ -25,7 +25,7 @@ DRUID_REGEX = /"externalIdentifier":"(druid:[a-z0-9]+)"/
 
 options = { processes: 4, output_dir: '.', all: false }
 parser = OptionParser.new do |option_parser|
-  option_parser.banner = 'Usage: bin/export-migrated-cocina MIGRATION_CLASS COCINA_DUMP [options]'
+  option_parser.banner = 'Usage: bin/preview-cocina-migration MIGRATION_CLASS COCINA_DUMP [options]'
   option_parser.on('-pPROCESSES', '--processes PROCESSES', Integer,
                    "Number of processes. Default is #{options[:processes]}.")
   option_parser.on('-sSAMPLE', '--sample SAMPLE', Integer, 'Sample size, otherwise all objects.')
@@ -36,8 +36,8 @@ parser = OptionParser.new do |option_parser|
     options[:output_dir] = dir
   end
   option_parser.on('-a', '--all',
-                   'Export all objects, including those the migration does not change. ' \
-                   'Default is to export only changed objects.')
+                   'Write all objects, including those the migration does not change. ' \
+                   'Default is to write only changed objects.')
   option_parser.on('-h', '--help', 'Displays help.') do
     puts option_parser
     exit
@@ -60,7 +60,7 @@ abort("Error: file '#{options[:file]}' not found") if options[:file] && !File.fi
 
 def tty_progress_bar(total)
   TTY::ProgressBar.new(
-    'Exporting [:bar] (:current, rate: :rate/s, mean rate: :mean_rate/s, :elapsed total)',
+    'Migrating [:bar] (:current, rate: :rate/s, mean rate: :mean_rate/s, :elapsed total)',
     bar_format: :box,
     total:
   )
@@ -168,7 +168,7 @@ end
 dump_name = File.basename(dump_path, '.jsonl.zst').delete_prefix('cocina-head-versions-')
 prefix = "#{migrator_class.name.demodulize.underscore.dasherize}-#{dump_name}"
 output_dir = options[:output_dir]
-temp_dir = Dir.mktmpdir('export-migrated-cocina')
+temp_dir = Dir.mktmpdir('preview-cocina-migration')
 begin
   druids = druids_from_file(options[:file]) if options[:file]
   dump_reader = DumpReader.new(dump_path:, druids:, sample_size: options[:sample])
@@ -177,7 +177,7 @@ begin
 
   original_path = File.join(output_dir, "cocina-original-#{prefix}.jsonl.zst")
   migrated_path = File.join(output_dir, "cocina-migrated-#{prefix}.jsonl.zst")
-  report_path = File.join(output_dir, "export-migrated-cocina-#{prefix}.csv")
+  report_path = File.join(output_dir, "preview-cocina-migration-#{prefix}.csv")
   puts "\nCompressing ..."
   compress(temp_dir, 'original', original_path)
   compress(temp_dir, 'migrated', migrated_path)
