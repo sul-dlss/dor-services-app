@@ -5,6 +5,12 @@ RSpec.describe Indexing::Indexers::RightsMetadataIndexer do
   subject(:doc) { indexer.to_solr }
 
   let(:license) { 'https://creativecommons.org/publicdomain/zero/1.0/legalcode' }
+  let(:expected_text) do
+    [
+      'Copyright © World Trade Organization',
+      'Official WTO documents are free for public use.'
+    ]
+  end
   let(:indexer) do
     described_class.new(cocina:)
   end
@@ -30,6 +36,8 @@ RSpec.describe Indexing::Indexers::RightsMetadataIndexer do
         expect(doc).to include(
           'copyright_ssim' => 'Copyright © World Trade Organization',
           'use_statement_ssim' => 'Official WTO documents are free for public use.',
+          'access_text_unstemmed_im' => expected_text,
+          'access_tenim' => expected_text,
           'use_license_machine_ssidv' => 'CC0-1.0',
           'use_license_label_uri_ssidv' => 'CC0 1.0 Universal:https://creativecommons.org/publicdomain/zero/1.0/legalcode',
           'use_license_label_ss' => 'CC0 1.0 Universal',
@@ -46,6 +54,8 @@ RSpec.describe Indexing::Indexers::RightsMetadataIndexer do
         expect(doc).to include(
           'copyright_ssim' => 'Copyright © World Trade Organization',
           'use_statement_ssim' => 'Official WTO documents are free for public use.',
+          'access_text_unstemmed_im' => expected_text,
+          'access_tenim' => expected_text,
           'use_license_machine_ssidv' => 'CC0-1.0',
           'use_license_label_uri_ssidv' => 'CC0 1.0 Universal:https://creativecommons.org/publicdomain/zero/1.0/legalcode',
           'use_license_label_ss' => 'CC0 1.0 Universal',
@@ -80,12 +90,130 @@ RSpec.describe Indexing::Indexers::RightsMetadataIndexer do
       expect(doc).to include(
         'copyright_ssim' => 'Copyright © World Trade Organization',
         'use_statement_ssim' => 'Official WTO documents are free for public use.',
+        'access_text_unstemmed_im' => expected_text,
+        'access_tenim' => expected_text,
         'use_license_machine_ssidv' => 'CC0-1.0',
         'use_license_label_uri_ssidv' => 'CC0 1.0 Universal:https://creativecommons.org/publicdomain/zero/1.0/legalcode',
         'use_license_label_ss' => 'CC0 1.0 Universal',
         'use_license_uri_ssidv' => 'https://creativecommons.org/publicdomain/zero/1.0/legalcode',
         'rights_descriptions_ssimdv' => ['world']
       )
+    end
+
+    describe 'access text search fields' do
+      context 'with an embargo useAndReproductionStatement' do
+        let(:access) do
+          {
+            view: 'world',
+            download: 'none',
+            copyright: 'Copyright © World Trade Organization',
+            useAndReproductionStatement: 'Restricted until embargo lifted.',
+            embargo: {
+              releaseDate: '2024-06-06T07:00:00Z',
+              view: 'world',
+              download: 'world',
+              useAndReproductionStatement: 'Free for public use after embargo.'
+            }
+          }
+        end
+
+        it 'indexes all access statements into search text fields' do
+          expected = [
+            'Copyright © World Trade Organization',
+            'Restricted until embargo lifted.',
+            'Free for public use after embargo.'
+          ]
+          expect(doc).to include(
+            'use_statement_ssim' => 'Restricted until embargo lifted.',
+            'access_text_unstemmed_im' => expected,
+            'access_tenim' => expected
+          )
+        end
+      end
+
+      context 'when embargo useAndReproductionStatement matches access useAndReproductionStatement' do
+        let(:access) do
+          {
+            view: 'world',
+            download: 'none',
+            copyright: 'Copyright © World Trade Organization',
+            useAndReproductionStatement: 'Official WTO documents are free for public use.',
+            embargo: {
+              releaseDate: '2024-06-06T07:00:00Z',
+              view: 'world',
+              download: 'world',
+              useAndReproductionStatement: 'Official WTO documents are free for public use.'
+            }
+          }
+        end
+
+        it 'deduplicates identical statements' do
+          expect(doc).to include(
+            'access_text_unstemmed_im' => expected_text,
+            'access_tenim' => expected_text
+          )
+        end
+      end
+
+      context 'when only embargo useAndReproductionStatement is present' do
+        let(:access) do
+          {
+            view: 'world',
+            download: 'none',
+            embargo: {
+              releaseDate: '2024-06-06T07:00:00Z',
+              view: 'world',
+              download: 'world',
+              useAndReproductionStatement: 'Free for public use after embargo.'
+            }
+          }
+        end
+
+        it 'indexes only the embargo statement into access search text fields' do
+          expect(doc).to include(
+            'access_text_unstemmed_im' => ['Free for public use after embargo.'],
+            'access_tenim' => ['Free for public use after embargo.']
+          )
+          expect(doc).not_to have_key('copyright_ssim')
+          expect(doc).not_to have_key('use_statement_ssim')
+        end
+      end
+
+      context 'with blank or whitespace-only statements' do
+        let(:access) do
+          {
+            view: 'world',
+            download: 'none',
+            copyright: '',
+            useAndReproductionStatement: '   ',
+            embargo: {
+              releaseDate: '2024-06-06T07:00:00Z',
+              view: 'world',
+              download: 'world',
+              useAndReproductionStatement: ''
+            }
+          }
+        end
+
+        it 'omits access search text fields' do
+          expect(doc).not_to have_key('access_text_unstemmed_im')
+          expect(doc).not_to have_key('access_tenim')
+        end
+      end
+
+      context 'without copyright, useAndReproductionStatement, or embargo' do
+        let(:access) do
+          {
+            view: 'world',
+            download: 'world'
+          }
+        end
+
+        it 'omits access search text fields' do
+          expect(doc).not_to have_key('access_text_unstemmed_im')
+          expect(doc).not_to have_key('access_tenim')
+        end
+      end
     end
 
     describe 'license fields' do
