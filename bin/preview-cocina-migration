@@ -1,0 +1,192 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+# Previews a migration: writes the head version of objects before and after applying a migrator, reading from a
+# dump created by bin/export-cocina-head-versions (e.g., from /dor/cocina_dump). Nothing is read from or written to
+# the database, so this can be run locally. Produces a pair of JSONL (zstd compressed) files with one cocina object
+# per line, in the same format as the dump, plus a CSV report of migration statuses.
+#
+# Because both files are written from the same dump, they can be compared record-by-record (e.g., by rendering
+# each through cocina_display).
+#
+# If the migration is for a new cocina-models schema, run this with that version of cocina-models (adjust the
+# Gemfile, as for bin/validate-cocina) so that migrated objects are validated against it.
+
+require_relative '../config/environment'
+require 'English'
+require 'csv'
+require 'optparse'
+require 'tty-progressbar'
+require 'tmpdir'
+require 'fileutils'
+
+BATCH_SIZE = 1000
+DRUID_REGEX = /"externalIdentifier":"(druid:[a-z0-9]+)"/
+
+options = { processes: 4, output_dir: '.', all: false }
+parser = OptionParser.new do |option_parser|
+  option_parser.banner = 'Usage: bin/preview-cocina-migration MIGRATION_CLASS COCINA_DUMP [options]'
+  option_parser.on('-pPROCESSES', '--processes PROCESSES', Integer,
+                   "Number of processes. Default is #{options[:processes]}.")
+  option_parser.on('-sSAMPLE', '--sample SAMPLE', Integer, 'Sample size, otherwise all objects.')
+  option_parser.on('-fFILE', '--file FILE', String,
+                   'CSV or text file with druids in the first column (header optional), otherwise all objects.')
+  option_parser.on('-oOUTPUT_DIR', '--output-dir OUTPUT_DIR', String,
+                   'Directory to write output files. Default is current directory.') do |dir|
+    options[:output_dir] = dir
+  end
+  option_parser.on('-a', '--all',
+                   'Write all objects, including those the migration does not change. ' \
+                   'Default is to write only changed objects.')
+  option_parser.on('-h', '--help', 'Displays help.') do
+    puts option_parser
+    exit
+  end
+end
+
+parser.parse!(into: options)
+
+if ARGV.size != 2
+  puts 'You must provide a migration class and a cocina dump file'
+  puts parser
+  exit 1
+end
+
+migrator_class = ARGV.shift.constantize
+dump_path = ARGV.shift
+abort("Error: #{migrator_class} is not a subclass of Migrators::Base") unless migrator_class < Migrators::Base
+abort("Error: cocina dump '#{dump_path}' not found") unless File.file?(dump_path)
+abort("Error: file '#{options[:file]}' not found") if options[:file] && !File.file?(options[:file])
+
+def tty_progress_bar(total)
+  TTY::ProgressBar.new(
+    'Migrating [:bar] (:current, rate: :rate/s, mean rate: :mean_rate/s, :elapsed total)',
+    bar_format: :box,
+    total:
+  )
+end
+
+def druids_from_file(file)
+  CSV.foreach(file).filter_map do |row|
+    druid = row.first&.strip # assume druid is in the first column
+    next if druid.blank? || druid.casecmp?('druid') # skip header row if exists
+
+    druid.start_with?('druid:') ? druid : "druid:#{druid}"
+  end.to_set
+end
+
+# Reads batches of lines from the (zstd compressed) dump, limited to the druids and sample size.
+# The druid is matched in the raw line, so that lines are only parsed in the worker processes.
+# Batches are read on demand (Parallel synchronizes calls to #next_batch), so the dump is not loaded into memory.
+class DumpReader
+  def initialize(dump_path:, druids:, sample_size:)
+    @io_path = dump_path
+    @io = IO.popen(['zstd', '-dcq', dump_path])
+    @druids = druids
+    @remaining = sample_size
+  end
+
+  # @return [Array<String>, Parallel::Stop] the next batch of lines, or Parallel::Stop when done
+  def next_batch
+    batch = []
+    while batch.size < BATCH_SIZE && (@remaining.nil? || @remaining.positive?) && (line = @io.gets)
+      next if @druids&.exclude?(line[DRUID_REGEX, 1])
+
+      batch << line
+      @remaining -= 1 if @remaining
+    end
+    batch.empty? ? Parallel::Stop : batch
+  end
+
+  # Closes the pipe, aborting if decompression failed (unless stopped early for a sample).
+  def close
+    stopped_early = !@io.eof?
+    @io.close
+    return if $CHILD_STATUS.success? || stopped_early
+
+    abort('Error: decompressing the cocina dump failed. It may be incomplete (e.g., a partial download); ' \
+          "check it with: zstd -t #{@io_path}")
+  end
+end
+
+# Each worker process writes its own original, migrated and report files.
+# @return [Hash] status counts for the batch
+def export_batch(migrator_class, lines, temp_dir, all)
+  worker = format('%02d', Parallel.worker_number)
+  @files ||= {
+    original: File.open(File.join(temp_dir, "original-#{worker}.jsonl"), 'w'),
+    migrated: File.open(File.join(temp_dir, "migrated-#{worker}.jsonl"), 'w'),
+    report: CSV.open(File.join(temp_dir, "report-#{worker}.csv"), 'w')
+  }
+  statuses = Hash.new(0)
+  lines.each do |line|
+    result = Migrators::MigrationPreview.call(migrator_class:, cocina_hash: JSON.parse(line))
+    statuses[result.status] += 1
+    @files[:report] << result.to_csv_row unless result.status == 'UNCHANGED'
+    next unless result.migrated && (all || result.changed?)
+
+    original_json, migrated_json = result.json_pair
+    @files[:original].write("#{original_json}\n")
+    @files[:migrated].write("#{migrated_json}\n")
+  rescue JSON::ParserError => e
+    statuses['ERROR'] += 1
+    @files[:report] << [line[DRUID_REGEX, 1], nil, 'ERROR', nil, "Unparseable line: #{e.message}"]
+  end
+  @files.each_value(&:flush)
+  statuses
+end
+
+def export(migrator_class, dump_reader, options, temp_dir)
+  progress_bar = tty_progress_bar(options[:sample])
+  progress_bar.start
+
+  batch_statuses = Parallel.map(-> { dump_reader.next_batch },
+                                in_processes: options[:processes],
+                                finish: ->(batch, _, _) { progress_bar.advance(batch.size) }) do |batch|
+    export_batch(migrator_class, batch, temp_dir, options[:all])
+  end
+  progress_bar.finish
+  dump_reader.close
+  batch_statuses.inject(Hash.new(0)) { |totals, statuses| totals.merge(statuses) { |_, a, b| a + b } }
+end
+
+def compress(temp_dir, kind, path)
+  files = Dir.glob("#{temp_dir}/#{kind}-*.jsonl")
+  system("cat /dev/null #{files.join(' ')} | zstd -q -T4 -f --no-progress -o #{path}", exception: true)
+end
+
+def consolidate_reports(temp_dir, path)
+  CSV.open(path, 'w') do |writer|
+    writer << Migrators::MigrationPreview::CSV_HEADERS
+    Dir.glob("#{temp_dir}/report-*.csv").each do |report|
+      CSV.foreach(report) { |row| writer << row }
+    end
+  end
+end
+
+# e.g., cocina-head-versions-production-2026-12-14.jsonl.zst -> production-2026-12-14
+dump_name = File.basename(dump_path, '.jsonl.zst').delete_prefix('cocina-head-versions-')
+prefix = "#{migrator_class.name.demodulize.underscore.dasherize}-#{dump_name}"
+output_dir = options[:output_dir]
+temp_dir = Dir.mktmpdir('preview-cocina-migration')
+begin
+  druids = druids_from_file(options[:file]) if options[:file]
+  dump_reader = DumpReader.new(dump_path:, druids:, sample_size: options[:sample])
+  statuses = export(migrator_class, dump_reader, options, temp_dir)
+  abort('No matching objects found') if statuses.empty?
+
+  original_path = File.join(output_dir, "cocina-original-#{prefix}.jsonl.zst")
+  migrated_path = File.join(output_dir, "cocina-migrated-#{prefix}.jsonl.zst")
+  report_path = File.join(output_dir, "preview-cocina-migration-#{prefix}.csv")
+  puts "\nCompressing ..."
+  compress(temp_dir, 'original', original_path)
+  compress(temp_dir, 'migrated', migrated_path)
+  consolidate_reports(temp_dir, report_path)
+
+  puts "Status counts: #{statuses.sort.to_h.inspect}"
+  puts "Original objects written to #{original_path}"
+  puts "Migrated objects written to #{migrated_path}"
+  puts "Report (all statuses except UNCHANGED) written to #{report_path}"
+ensure
+  FileUtils.rm_rf(temp_dir)
+end

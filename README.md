@@ -439,6 +439,37 @@ Additional notes:
 * A migrator may define `self.migration_tag` returning an administrative tag string (e.g. `'Migration : MyMigratorName'`) to enable tag-based gating. If the tag is already present on an object, migration is skipped (status: `SKIPPED`). If absent, the object is migrated and the tag is added afterwards (non-dry-run only). This provides idempotent re-runs. Returns `nil` by default (no gating).
 * Breaking changes, especially breaking cocina model changes, are going to require additional steps, e.g., stopping SDR processing. The complete process is to be determined.
 
+### Previewing a cocina migration
+
+`bin/preview-cocina-migration` applies a migrator to the head version of each object in a dump created by `bin/export-cocina-head-versions`, and writes the objects before and after migration. It does not read from or write to the database, so run it locally against a downloaded dump (the scheduled dumps are in `/dor/cocina_dump`; see [Export Cocina JSON data](#export-cocina-json-data)). This allows checking the effect of a migration on consumers, e.g., by rendering both through cocina_display and comparing the results.
+
+```sh
+Usage: bin/preview-cocina-migration MIGRATION_CLASS COCINA_DUMP [options]
+    -p, --processes PROCESSES        Number of processes. Default is 4.
+    -s, --sample SAMPLE              Sample size, otherwise all objects.
+    -f, --file FILE                  CSV or text file with druids in the first column (header optional), otherwise all objects.
+    -o, --output-dir OUTPUT_DIR      Directory to write output files. Default is current directory.
+    -a, --all                        Write all objects, including those the migration does not change. Default is to write only changed objects.
+    -h, --help                       Displays help.
+```
+
+For example:
+
+```sh
+bin/preview-cocina-migration Migrators::RemoveParallelEvent ~/Downloads/cocina-head-versions-production-2026-12-14.jsonl.zst -p8 --output-dir tmp
+```
+
+This writes (where `<dump>` is the dump's environment and date, e.g., `production-2026-12-14`):
+
+* `cocina-original-<migrator>-<dump>.jsonl.zst` and `cocina-migrated-<migrator>-<dump>.jsonl.zst`: one object per line, in the same order and in the same format as `bin/export-cocina-head-versions`, so they can be compared line by line.
+* `preview-cocina-migration-<migrator>-<dump>.csv`: the status of each object (`MIGRATED`, `INVALID` or `ERROR`; `UNCHANGED` objects are only counted). `INVALID` objects are exported so they can be inspected.
+
+Notes:
+
+* The dump does not record whether an object is open, so every object is migrated as closed (the usual case): the migrator is called the same way as by `bin/migrate-cocina` for the last closed version. For versioning migrators, objects are migrated as if a new version had been opened, so the migrated object has the next version number. For the few objects that are actually open, the version flags and number differ from what `bin/migrate-cocina` would use.
+* Administrative tags are not in the dump, so a migrator's `migration_tag` is ignored: objects that `bin/migrate-cocina` would skip are migrated.
+* If the migration is for a new cocina-models schema, run with that version of cocina-models (adjust the Gemfile, as for `bin/validate-cocina`) so migrated objects are validated against it. If either object in a pair cannot be built with that version (e.g., the original has an attribute that has been removed), both are written as in the dump rather than as serialized by Cocina::Models.
+
 ## Reset Process (for QA/Stage)
 
 ### Steps
