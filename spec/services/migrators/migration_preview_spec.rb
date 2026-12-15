@@ -3,11 +3,12 @@
 require 'rails_helper'
 
 RSpec.describe Migrators::MigrationPreview do
-  subject(:result) { described_class.call(migrator_class:, repository_object:) }
+  subject(:result) { described_class.call(migrator_class:, cocina_hash:) }
 
-  let(:repository_object) { create(:repository_object, :with_repository_object_version) }
-  let(:druid) { repository_object.external_identifier }
-  let(:original_title) { repository_object.head_version.description['title'].first['value'] }
+  let(:druid) { 'druid:bc123df4567' }
+  let(:cocina_object) { build(:dro, id: druid, title: 'Original title') }
+  let(:cocina_hash) { JSON.parse(cocina_object.to_json) }
+  let(:original_title) { 'Original title' }
 
   # Appends the version flags it was called with to the title.
   let(:migrator_class) do
@@ -28,16 +29,16 @@ RSpec.describe Migrators::MigrationPreview do
   end
 
   context 'when the migration changes the object' do
-    it 'returns the original and migrated cocina without persisting' do
+    it 'migrates the head version as the last closed version, without changing the original' do
       expect(result.status).to eq 'MIGRATED'
       expect(result).to be_changed
       expect(result.druid).to eq druid
       expect(result.original_valid).to be true
       expect(result.original['description']['title'].first['value']).to eq original_title
       expect(migrated_title).to eq "#{original_title} migrated " \
-                                   '{"opened":true,"last_closed":false,"head":true,"valid":true}'
-      expect(result.original['externalIdentifier']).to eq druid
-      expect(repository_object.reload.head_version.description['title'].first['value']).to eq original_title
+                                   '{"opened":false,"last_closed":true,"head":true,"valid":true}'
+      expect(result.migrated['version']).to eq result.original['version']
+      expect(cocina_hash['description']['title'].first['value']).to eq original_title
     end
   end
 
@@ -83,43 +84,31 @@ RSpec.describe Migrators::MigrationPreview do
     end
   end
 
-  context 'when the object is closed' do
-    let(:repository_object) { create(:repository_object, :with_repository_object_version, :closed) }
-
-    it 'migrates the head version as the last closed version' do
-      expect(migrated_title).to end_with '{"opened":false,"last_closed":true,"head":true,"valid":true}'
-      expect(result.migrated['version']).to eq result.original['version']
+  context 'when the migrator versions objects' do
+    before do
+      migrator_class.define_singleton_method(:migration_strategy) { :commit_with_version }
     end
 
-    context 'when the migrator versions objects' do
-      before do
-        migrator_class.define_singleton_method(:migration_strategy) { :commit_with_version }
-      end
-
-      it 'migrates as if a new version were opened' do
-        expect(migrated_title).to end_with '{"opened":true,"last_closed":false,"head":true,"valid":true}'
-        expect(result.migrated['version']).to eq result.original['version'] + 1
-        expect(result.version).to eq result.original['version'] + 1
-      end
+    it 'migrates as if a new version were opened' do
+      expect(migrated_title).to end_with '{"opened":true,"last_closed":false,"head":true,"valid":true}'
+      expect(result.migrated['version']).to eq result.original['version'] + 1
+      expect(result.version).to eq result.original['version'] + 1
     end
   end
 
-  context 'when the object has the migration tag' do
-    before do
-      migrator_class.define_singleton_method(:migration_tag) { 'Migration : Test' }
-      allow(AdministrativeTags).to receive(:exist?).with(identifier: druid, tag: 'Migration : Test').and_return(true)
-    end
+  context 'when the original is invalid' do
+    let(:cocina_hash) { JSON.parse(cocina_object.to_json).tap { |hash| hash['description']['bogus'] = 'old' } }
 
-    it 'returns SKIPPED with the original as the migrated cocina' do
-      expect(result.status).to eq 'SKIPPED'
-      expect(result.migrated).to eq result.original
+    it 'passes valid: false to the migrator' do
+      expect(result.original_valid).to be false
+      expect(migrated_title).to end_with '"valid":false}'
     end
   end
 
   describe '#json_pair' do
     it 'serializes via Cocina models, as bin/export-cocina-head-versions does' do
       original_json, migrated_json = result.json_pair
-      expect(original_json).to eq repository_object.head_version.to_cocina(validate: false).to_json
+      expect(original_json).to eq cocina_object.to_json
       expect(JSON.parse(migrated_json).dig('description', 'title', 0, 'value')).to start_with original_title
     end
 
@@ -133,7 +122,7 @@ RSpec.describe Migrators::MigrationPreview do
         end)
       end
 
-      it 'serializes both as stored' do
+      it 'serializes both as given' do
         expect(result.json_pair).to eq [result.original.to_json, result.migrated.to_json]
       end
     end

@@ -1,13 +1,15 @@
 # frozen_string_literal: true
 
 module Migrators
-  # Produces the original and migrated cocina for a RepositoryObject's head version, without persisting,
-  # versioning or publishing anything. Used by bin/export-migrated-cocina to create before/after datasets
-  # for checking the effect of a migration on consumers (e.g., cocina_display).
+  # Produces the original and migrated cocina for an object's head version, given as a cocina hash (e.g., a line
+  # of a bin/export-cocina-head-versions dump). Nothing is read from or written to the database, so this can run
+  # locally against a downloaded dump. Used by bin/export-migrated-cocina to create before/after datasets for
+  # checking the effect of a migration on consumers (e.g., cocina_display).
   #
-  # The migrator is called the same way Migrators::MigrationRunner calls it for the head version, including
-  # the version flags. For versioning migrators (commit_with_version, cocina_update), a closed object is
-  # migrated as if a new version had been opened, so the migrated cocina has the incremented version number.
+  # Because the dump does not record whether a version is open, the head version is treated as closed (the usual
+  # case): the migrator is called as Migrators::MigrationRunner would call it for the last closed version. For
+  # versioning migrators (commit_with_version, cocina_update), the object is migrated as if a new version had been
+  # opened, so the migrated cocina has the incremented version number.
   #
   # Both original and migrated cocina are returned as hashes (not built into Cocina models) so that the
   # original is available even if it is no longer valid under the version of cocina-models in use.
@@ -27,7 +29,7 @@ module Migrators
       # Original and migrated cocina as JSON. When both can be built into Cocina models, they are serialized from
       # the models (as by bin/export-cocina-head-versions, which fills in defaults such as empty arrays).
       # Otherwise (e.g., the original has an attribute removed from the current cocina-models), both are
-      # serialized as stored, so that the pair remains comparable.
+      # serialized as given, so that the pair remains comparable.
       # @return [Array(String, String)]
       def json_pair
         [original, migrated].map { |model_hash| Cocina::Models.build(model_hash, validate: false).to_json }
@@ -39,23 +41,18 @@ module Migrators
     CSV_HEADERS = %w[druid version status original_valid message].freeze
 
     # @param migrator_class [Class] a subclass of Migrators::Base
-    # @param repository_object [RepositoryObject]
+    # @param cocina_hash [Hash] the head version's cocina, as exported by bin/export-cocina-head-versions
     # @return [Result]
-    def self.call(migrator_class:, repository_object:)
-      new(migrator_class:, repository_object:).call
+    def self.call(migrator_class:, cocina_hash:)
+      new(migrator_class:, cocina_hash:).call
     end
 
-    def initialize(migrator_class:, repository_object:)
+    def initialize(migrator_class:, cocina_hash:)
       @migrator_class = migrator_class
-      @repository_object = repository_object
+      @original = cocina_hash.deep_stringify_keys.freeze
     end
 
     def call
-      return result(status: 'NO_COCINA') unless head_version&.has_cocina?
-
-      @original = head_version.to_h.deep_stringify_keys.freeze
-      return result(status: 'SKIPPED', message: 'Migration tag present', migrated: original) if tagged?
-
       @original_valid = valid?(original)
       migrated_result(migrate)
     rescue StandardError => e
@@ -64,7 +61,7 @@ module Migrators
 
     private
 
-    attr_reader :migrator_class, :repository_object, :original, :original_valid
+    attr_reader :migrator_class, :original, :original_valid
 
     def migrated_result(migrated)
       return result(status: 'UNCHANGED', migrated:) if migrated == base_model_hash
@@ -73,18 +70,9 @@ module Migrators
       result(status: validation_error ? 'INVALID' : 'MIGRATED', message: validation_error, migrated:)
     end
 
-    def head_version
-      repository_object.head_version
-    end
-
-    def tagged?
-      migrator_class.migration_tag &&
-        AdministrativeTags.exist?(identifier: repository_object.external_identifier, tag: migrator_class.migration_tag)
-    end
-
     # A versioning migration of a closed object migrates a new version opened from the last closed version.
     def new_version?
-      migrator_class.version? && !repository_object.open?
+      migrator_class.version?
     end
 
     # The model hash passed to the migrator.
@@ -96,17 +84,12 @@ module Migrators
                            end
     end
 
-    # Calls the migrator with the same version flags that Migrators::MigrationRunner would for the head version.
+    # Calls the migrator with the version flags that Migrators::MigrationRunner would for the head version of a
+    # closed object.
     def migrate
       migrator_class.new(model_hash: base_model_hash.deep_dup, valid: original_valid,
-                         opened_version: new_version? || version?(repository_object.opened_version),
-                         last_closed_version: !new_version? && version?(repository_object.last_closed_version),
+                         opened_version: new_version?, last_closed_version: !new_version?,
                          head_version: true).migrate
-    end
-
-    # @return [Boolean] true if repository_object_version is the version being migrated
-    def version?(repository_object_version)
-      base_model_hash['version'] == repository_object_version&.version
     end
 
     def valid?(model_hash)
@@ -122,7 +105,7 @@ module Migrators
     end
 
     def result(status:, message: nil, migrated: nil)
-      Result.new(druid: repository_object.external_identifier, version: (migrated || original)&.dig('version'),
+      Result.new(druid: original['externalIdentifier'], version: (migrated || original)['version'],
                  status:, message:, original_valid:, original:, migrated:)
     end
   end
