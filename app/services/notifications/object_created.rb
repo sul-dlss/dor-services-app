@@ -28,7 +28,8 @@ module Notifications
       }
       # Using the project as a routing key because listeners may only care about their projects.
       exchange.publish(message.to_json,
-                       routing_key: AdministrativeTags.project(identifier: model.externalIdentifier).first)
+                       routing_key: AdministrativeTags.project(identifier: model.externalIdentifier).first,
+                       app_id: 'dor-services-app')
     end
 
     private

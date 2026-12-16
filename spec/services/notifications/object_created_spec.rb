@@ -36,7 +36,7 @@ RSpec.describe Notifications::ObjectCreated do
 
       it 'is successful' do
         publish
-        expect(topic).to have_received(:publish).with(message, routing_key: 'h2')
+        expect(topic).to have_received(:publish).with(message, routing_key: 'h2', app_id: 'dor-services-app')
         expect(AdministrativeTags).to have_received(:project).with(identifier: model.external_identifier)
       end
     end

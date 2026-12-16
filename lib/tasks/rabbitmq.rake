@@ -4,11 +4,13 @@ namespace :rabbitmq do
   desc 'Setup routing'
   task setup: :environment do
     require 'bunny'
+    require 'socket'
 
     conn = Bunny.new(hostname: Settings.rabbitmq.hostname,
                      vhost: Settings.rabbitmq.vhost,
                      username: Settings.rabbitmq.username,
-                     password: Settings.rabbitmq.password).tap(&:start)
+                     password: Settings.rabbitmq.password,
+                     connection_name: "dor-services-app:rake-setup (#{Socket.gethostname})").tap(&:start)
 
     channel = conn.create_channel
 

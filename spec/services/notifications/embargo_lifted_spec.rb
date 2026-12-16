@@ -25,7 +25,7 @@ RSpec.describe Notifications::EmbargoLifted do
       it 'strips metadata and is successful' do
         publish
         expected = { model: Cocina::Models.without_metadata(model).to_h }.to_json
-        expect(topic).to have_received(:publish).with(expected, routing_key: 'h2')
+        expect(topic).to have_received(:publish).with(expected, routing_key: 'h2', app_id: 'dor-services-app')
         expect(AdministrativeTags).to have_received(:project).with(identifier: druid)
       end
     end
@@ -36,7 +36,7 @@ RSpec.describe Notifications::EmbargoLifted do
       it 'strips metadata and is successful' do
         publish
         expected = { model: Cocina::Models.without_metadata(model).to_h }.to_json
-        expect(topic).to have_received(:publish).with(expected, routing_key: 'SDR')
+        expect(topic).to have_received(:publish).with(expected, routing_key: 'SDR', app_id: 'dor-services-app')
       end
     end
   end

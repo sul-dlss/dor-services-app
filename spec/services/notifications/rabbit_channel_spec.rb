@@ -8,12 +8,22 @@ RSpec.describe Notifications::RabbitChannel do
   let(:topic) { instance_double(Bunny::Exchange) }
 
   before do
+    allow(Socket).to receive(:gethostname).and_return('test-host')
     allow(Bunny).to receive(:new).and_return(bunny)
   end
 
   describe '#topic' do
-    subject { described_class.instance.topic('sdr.whatever') }
+    subject(:topic_result) { described_class.instance.topic('sdr.whatever') }
 
-    it { is_expected.to eq topic }
+    it 'returns the topic and names the Bunny connection' do
+      expect(topic_result).to eq topic
+      expect(Bunny).to have_received(:new).with(
+        hostname: Settings.rabbitmq.hostname,
+        vhost: Settings.rabbitmq.vhost,
+        username: Settings.rabbitmq.username,
+        password: Settings.rabbitmq.password,
+        connection_name: 'dor-services-app:notifications (test-host)'
+      )
+    end
   end
 end
