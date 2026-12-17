@@ -36,8 +36,6 @@ solr:
   select_path: "select"
   timeout: 120
   url: "https://solr.example.com/solr/collection"
-dor_indexing:
-  url: "https://dor-indexing-app.example.edu/dor"
 redis_url: "redis://localhost:6379/"
 # This is the redis used by all robots, including the robots running inside DSA.
 robots_redis_url: "redis://localhost:6379/1"
