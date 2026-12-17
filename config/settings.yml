@@ -36,8 +36,6 @@ solr:
   select_path: "select"
   timeout: 120
   url: "https://solr.example.com/solr/collection"
-dor_indexing:
-  url: "https://dor-indexing-app.example.edu/dor"
 redis_url: "redis://localhost:6379/"
 # This is the redis used by all robots, including the robots running inside DSA.
 robots_redis_url: "redis://localhost:6379/1"
@@ -91,12 +89,6 @@ goobi:
   base_sleep_seconds: 2
 
 catalog:
-  symphony:
-    base_url: "https://sirsi.example.com/symws/catalog/"
-    barcode_path: "item/barcode/%{barcode}"
-    headers:
-      SD-ORIGINATING-APP-ID: DOR-SERVICES-APP
-      SD-PREFERRED-ROLE: GUEST
   folio:
     okapi:
       url: "https://okapi-dev.example.com"
