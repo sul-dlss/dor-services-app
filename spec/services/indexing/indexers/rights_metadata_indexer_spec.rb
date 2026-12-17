@@ -214,6 +214,50 @@ RSpec.describe Indexing::Indexers::RightsMetadataIndexer do
           expect(doc).not_to have_key('access_tenim')
         end
       end
+
+      context 'with descriptive access' do
+        let(:cocina) do
+          dro = build(:dro)
+          dro.new(
+            access:,
+            description: dro.description.to_h.merge(
+              access: { accessContact: [{ value: 'old-contact@example.com', type: 'email' }] },
+              relatedResource: [
+                { title: [{ value: 'Related' }], access: { physicalLocation: [{ value: 'Special Collections' }] } }
+              ]
+            )
+          )
+        end
+
+        it 'indexes the descriptive access after the access statements' do
+          expected = [*expected_text, 'old-contact@example.com', 'Special Collections']
+          expect(doc).to include(
+            'access_text_unstemmed_im' => expected,
+            'access_tenim' => expected
+          )
+        end
+      end
+
+      context 'with descriptive access and no access statements' do
+        let(:access) { { view: 'world', download: 'world' } }
+        let(:cocina) do
+          dro = build(:dro)
+          dro.new(
+            access:,
+            description: dro.description.to_h.merge(
+              access: { digitalRepository: [{ value: 'Stanford Digital Repository' }] }
+            )
+          )
+        end
+
+        it 'indexes only the descriptive access' do
+          expect(doc).to include(
+            'access_text_unstemmed_im' => ['Stanford Digital Repository'],
+            'access_tenim' => ['Stanford Digital Repository']
+          )
+          expect(doc).not_to have_key('copyright_ssim')
+        end
+      end
     end
 
     describe 'license fields' do

@@ -85,7 +85,7 @@ A DRO listed in a virtual object's structure. A DRO is a *constituent of* every 
 SDR's data model for describing objects; the shared language between SDR codebases. An object's Cocina is divided into access, administrative, descriptive, identification, structural, and geographic metadata; which sections are present depends on the kind of object. Cocina is validated against a JSON schema plus additional validators written in code, in cocina-models and in DSA.
 
 **Access metadata**:
-The part of a DRO's or collection's Cocina recording its access, plus related rights: embargo (DROs only), copyright, use and reproduction statement, and license. An APO holds the defaults in its administrative metadata instead.
+The part of a DRO's or collection's Cocina recording its access, plus related rights: embargo (DROs only), copyright, use and reproduction statement, and license. An APO holds the defaults in its administrative metadata instead. Not to be confused with descriptive access.
 
 **Administrative metadata**:
 The part of an object's Cocina naming the APO that governs it. An APO's administrative metadata also holds what it supplies to the objects it governs: default access and rights, registration workflows, collections offered when registering, its agreement, and roles. Administrative tags are separate and are stored outside Cocina.
@@ -93,6 +93,10 @@ The part of an object's Cocina naming the APO that governs it. An APO's administ
 **Descriptive metadata**:
 Information describing the resource itself, such as its titles, contributors, events such as creation and publication, form and genre, languages, subjects, notes, identifiers, and related resources. Cocina stores it in an object's `description`; other systems, such as FOLIO, also hold descriptive metadata, and an object's can be refreshed from its FOLIO record.
 _Avoid_: Description (except for the Cocina `description` section), MODS
+
+**Descriptive access**:
+The part of an object's descriptive metadata about where and how to get the resource: its URLs, physical and digital locations, repositories, and access contacts. Distinct from access metadata, which records who can view and download the object in SDR.
+_Avoid_: Access (unqualified), access metadata
 
 **Identification metadata**:
 The part of a DRO's or collection's Cocina holding identifiers other than its druid: source ID and catalog links (FOLIO instance HRIDs), plus barcode and DOI for DROs.

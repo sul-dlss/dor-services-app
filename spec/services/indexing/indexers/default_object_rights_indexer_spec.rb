@@ -99,5 +99,33 @@ RSpec.describe Indexing::Indexers::DefaultObjectRightsIndexer do
         expect(doc).not_to have_key('use_statement_ssim')
       end
     end
+
+    context 'with descriptive access' do
+      let(:cocina_apo) do
+        apo = build(:admin_policy, id: 'druid:bb123cd4567')
+        apo.new(
+          administrative: {
+            hasAdminPolicy: 'druid:hv992ry2431',
+            hasAgreement: 'druid:bb033gt0615',
+            accessTemplate: access_template
+          },
+          description: apo.description.to_h.merge(
+            access: { accessContact: [{ value: 'old-contact@example.com', type: 'email' }] }
+          )
+        )
+      end
+
+      it 'indexes the descriptive access after the access statements' do
+        expected_text = [
+          'Additional copyright info',
+          'Rights are owned by Stanford University Libraries.',
+          'old-contact@example.com'
+        ]
+        expect(doc).to include(
+          'access_text_unstemmed_im' => expected_text,
+          'access_tenim' => expected_text
+        )
+      end
+    end
   end
 end
