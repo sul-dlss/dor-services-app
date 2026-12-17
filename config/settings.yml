@@ -89,12 +89,6 @@ goobi:
   base_sleep_seconds: 2
 
 catalog:
-  symphony:
-    base_url: "https://sirsi.example.com/symws/catalog/"
-    barcode_path: "item/barcode/%{barcode}"
-    headers:
-      SD-ORIGINATING-APP-ID: DOR-SERVICES-APP
-      SD-PREFERRED-ROLE: GUEST
   folio:
     okapi:
       url: "https://okapi-dev.example.com"
