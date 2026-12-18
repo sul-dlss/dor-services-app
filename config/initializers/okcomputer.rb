@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require 'okcomputer'
+require 'socket'
 
 # /status for 'upness', e.g. for load balancer
 # /status/all to show all dependencies
@@ -77,7 +78,8 @@ class RabbitQueueExistsCheck < OkComputer::Check
     @conn = Bunny.new(hostname: Settings.rabbitmq.hostname,
                       vhost: Settings.rabbitmq.vhost,
                       username: Settings.rabbitmq.username,
-                      password: Settings.rabbitmq.password)
+                      password: Settings.rabbitmq.password,
+                      connection_name: "dor-services-app:okcomputer (#{Socket.gethostname})")
     super()
   end
 

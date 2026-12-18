@@ -18,7 +18,7 @@ module Notifications
 
     def publish
       message = step.attributes_for_process.merge(action: 'workflow updated', druid: step.druid)
-      exchange.publish(message.to_json, routing_key: "#{step.process}.#{step.status}")
+      exchange.publish(message.to_json, routing_key: "#{step.process}.#{step.status}", app_id: 'dor-services-app')
     end
 
     private

@@ -19,7 +19,7 @@ module Notifications
 
     def publish
       message = { model: model.to_h }
-      exchange.publish(message.to_json, routing_key:)
+      exchange.publish(message.to_json, routing_key:, app_id: 'dor-services-app')
     end
 
     private

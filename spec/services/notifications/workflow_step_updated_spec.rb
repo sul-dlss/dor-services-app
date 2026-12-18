@@ -40,7 +40,11 @@ RSpec.describe Notifications::WorkflowStepUpdated do
 
     it 'is successful' do
       publish
-      expect(topic).to have_received(:publish).with(message, routing_key: 'end-accession.completed')
+      expect(topic).to have_received(:publish).with(
+        message,
+        routing_key: 'end-accession.completed',
+        app_id: 'dor-services-app'
+      )
     end
   end
 

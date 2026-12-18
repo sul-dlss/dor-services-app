@@ -1,5 +1,7 @@
 # frozen_string_literal: true
 
+require 'socket'
+
 module Notifications
   # Creates a connection to RabbitMQ using the Bunny gem
   class RabbitChannel
@@ -15,7 +17,8 @@ module Notifications
       @connection ||= Bunny.new(hostname: Settings.rabbitmq.hostname,
                                 vhost: Settings.rabbitmq.vhost,
                                 username: Settings.rabbitmq.username,
-                                password: Settings.rabbitmq.password).tap(&:start)
+                                password: Settings.rabbitmq.password,
+                                connection_name: "dor-services-app:notifications (#{Socket.gethostname})").tap(&:start)
     end
   end
 end
