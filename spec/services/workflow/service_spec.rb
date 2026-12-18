@@ -52,6 +52,51 @@ RSpec.describe Workflow::Service do
     end
   end
 
+  describe '#workflows_json' do
+    subject(:json) { described_class.workflows_json(druid:) }
+
+    context 'when there are workflow steps' do
+      before do
+        create(:workflow_step, :with_ocr_context, druid:, updated_at: '2025-07-22T21:35:36+00:00', version: 2)
+        create(:workflow_step, druid:, updated_at: '2025-07-22T21:35:36+00:00', process: 'start',
+                               workflow: 'wasCrawlPreassemblyWF')
+      end
+
+      it 'returns the druid and each workflow with its processes' do
+        expect(json).to match(
+          'druid' => druid,
+          'workflows' => [
+            {
+              'workflowName' => 'accessionWF',
+              'druid' => druid,
+              'processes' => [
+                {
+                  'name' => 'start-accession', 'version' => 2, 'status' => 'waiting', 'laneId' => 'default',
+                  'elapsed' => nil, 'attempts' => 0, 'datetime' => '2025-07-22T21:35:36+00:00',
+                  'lifecycle' => nil, 'note' => nil, 'activeVersion' => false,
+                  'context' => { 'requireOCR' => true, 'requireTranscript' => true }, 'errorMessage' => nil
+                }
+              ]
+            },
+            {
+              'workflowName' => 'wasCrawlPreassemblyWF',
+              'druid' => druid,
+              'processes' => [
+                a_hash_including('name' => 'start', 'version' => 1, 'context' => nil)
+              ]
+            }
+          ]
+        )
+      end
+    end
+
+    context 'when there are no workflow steps' do
+      it 'returns an empty list of workflows' do
+        expect(json).to eq('druid' => druid, 'workflows' => [])
+      end
+    end
+  end
+
   describe '#workflow' do
     subject(:workflow) { described_class.workflow(druid:, workflow_name: 'accessionWF') }
 
@@ -77,6 +122,37 @@ RSpec.describe Workflow::Service do
         process = workflow.process_for_recent_version(name: 'end-accession')
         expect(process.name).to eq 'end-accession'
         expect(process.status).to eq 'completed'
+      end
+    end
+  end
+
+  describe '#workflow_json' do
+    subject(:json) { described_class.workflow_json(druid:, workflow_name: 'accessionWF') }
+
+    context 'when there are no steps' do
+      it 'returns the workflow with no processes' do
+        expect(json).to eq('workflowName' => 'accessionWF', 'druid' => druid, 'processes' => [])
+      end
+    end
+
+    context 'when there are workflow steps' do
+      before do
+        create(:workflow_step, druid:, workflow: 'accessionWF', version: 1, status: 'completed')
+        create(:workflow_step, druid:, workflow: 'accessionWF', version: 1, status: 'completed',
+                               process: 'end-accession')
+        create(:workflow_step, druid:, workflow: 'wasCrawlPreassemblyWF', process: 'start')
+        create(:workflow_step, druid: 'druid:bc123df4567', workflow: 'accessionWF')
+      end
+
+      it 'returns only the processes of the requested workflow for the object, in order' do
+        expect(json).to match(
+          'workflowName' => 'accessionWF',
+          'druid' => druid,
+          'processes' => [
+            a_hash_including('name' => 'start-accession', 'status' => 'completed'),
+            a_hash_including('name' => 'end-accession', 'status' => 'completed')
+          ]
+        )
       end
     end
   end

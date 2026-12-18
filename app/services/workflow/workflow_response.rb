@@ -58,6 +58,20 @@ module Workflow
       incomplete_processes_for(version: latest_version)
     end
 
+    # Hash representation of the workflow with every process for every version.
+    # The successor to the workflow element in the workflow XML.
+    def to_h
+      {
+        'workflowName' => workflow_name,
+        'druid' => druid,
+        'processes' => steps.map { |step| ProcessResponse.new(step:).as_json }
+      }
+    end
+
+    def as_json(*)
+      to_h
+    end
+
     private
 
     def versions

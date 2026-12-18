@@ -35,6 +35,37 @@ RSpec.describe 'List workflow lifecycles' do
     end
   end
 
+  context 'when any format is accepted' do
+    it 'returns the lifecycle XML' do
+      get "/v1/objects/#{druid}/lifecycles",
+          headers: { 'Authorization' => "Bearer #{jwt}", 'Accept' => '*/*' }
+      expect(response).to be_successful
+      expect(response.media_type).to eq 'application/xml'
+    end
+  end
+
+  context 'when JSON is requested' do
+    let(:json) do
+      { 'druid' => druid,
+        'milestones' => [{ 'milestone' => 'published', 'at' => '2012-01-26T21:06:54-08:00', 'version' => 2 }] }
+    end
+
+    before do
+      allow(Workflow::LifecycleService).to receive(:lifecycle_json).and_return(json)
+    end
+
+    it 'returns the lifecycle JSON' do
+      get "/v1/objects/#{druid}/lifecycles",
+          params: { version: '2' },
+          headers: { 'Authorization' => "Bearer #{jwt}", 'Accept' => 'application/json' }
+      expect(response).to be_successful
+      expect(response.media_type).to eq 'application/json'
+      expect(response.parsed_body).to eq json
+      expect(Workflow::LifecycleService).to have_received(:lifecycle_json).with(druid:, version: 2)
+      expect(Workflow::LifecycleService).not_to have_received(:lifecycle_xml)
+    end
+  end
+
   context 'when params are provided' do
     it 'returns the lifecycle XML' do
       get "/v1/objects/#{druid}/lifecycles",

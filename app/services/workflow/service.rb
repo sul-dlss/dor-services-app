@@ -43,6 +43,10 @@ module Workflow
       new(druid:).workflow(workflow_name:)
     end
 
+    def self.workflow_json(druid:, workflow_name:)
+      new(druid:).workflow_json(workflow_name:)
+    end
+
     def self.workflow?(druid:, workflow_name:)
       new(druid:).workflow?(workflow_name:)
     end
@@ -53,6 +57,10 @@ module Workflow
 
     def self.workflows_xml(...)
       new(...).workflows_xml
+    end
+
+    def self.workflows_json(...)
+      new(...).workflows_json
     end
 
     def self.skip_all(druid:, workflow_name:, note: nil)
@@ -85,6 +93,13 @@ module Workflow
       end.doc
     end
 
+    # Returns all workflows for the object as a JSON-ready hash.
+    # The successor to #workflows_xml.
+    # @return [Hash]
+    def workflows_json
+      { 'druid' => druid, 'workflows' => workflows.map(&:as_json) }
+    end
+
     # @param [String] workflow_name the name of the workflow to check
     # @return [boolean] returns true if the object has the workflow for any version
     def workflow?(workflow_name:)
@@ -94,14 +109,18 @@ module Workflow
     # @param [String] workflow_name the name of the workflow to check
     # @return [Dor::Services::Response::Workflow]
     def workflow(workflow_name:)
-      steps = WorkflowStep.where(
-        druid:,
-        workflow: workflow_name
-      ).left_outer_joins(:version_context).order(:workflow, created_at: :asc)
+      steps = workflow_steps(workflow_name:)
       xml = Nokogiri::XML::Builder.new do |builder|
         build_workflow(builder:, workflow_name:, steps:)
       end.to_xml
       Dor::Services::Response::Workflow.new(xml:)
+    end
+
+    # The successor to #workflow, which returns XML.
+    # @param [String] workflow_name the name of the workflow to return
+    # @return [Hash] the workflow with all of its processes; processes is empty if the object lacks the workflow
+    def workflow_json(workflow_name:)
+      Workflow::WorkflowResponse.new(druid:, workflow_name:, steps: workflow_steps(workflow_name:)).as_json
     end
 
     # @param [String] workflow_name the name of the workflow to create
@@ -175,6 +194,12 @@ module Workflow
           builder.process(**step.attributes_for_process)
         end
       end
+    end
+
+    def workflow_steps(workflow_name:)
+      WorkflowStep.where(druid:, workflow: workflow_name)
+                  .left_outer_joins(:version_context)
+                  .order(:workflow, created_at: :asc)
     end
 
     def workflow_steps_by_workflow
