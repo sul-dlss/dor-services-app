@@ -17,7 +17,8 @@ module Indexing
         {
           'use_statement_ssim' => use_statement,
           'copyright_ssim' => copyright,
-          # Access statements for keyword search: unstemmed for precision, stemmed for recall
+          # Access-related text for keyword search, from both the default access (copyright and use statements)
+          # and the descriptive access (description.access). Unstemmed for precision, stemmed for recall.
           'access_text_unstemmed_im' => access_search_text, # unstemmed for precision (e.g., emails, URLs)
           'access_tenim' => access_search_text, # English-stemmed for recall
           'rights_descriptions_ssimdv' => 'dark',
@@ -28,7 +29,11 @@ module Indexing
       private
 
       def access_search_text
-        @access_search_text ||= [copyright, use_statement].compact_blank.uniq.presence
+        @access_search_text ||= [
+          copyright,
+          use_statement,
+          *Indexing::Builders::DescriptiveAccessSearchTextBuilder.build(cocina.description)
+        ].compact_blank.uniq.presence
       end
 
       def use_statement

@@ -135,7 +135,8 @@ module Indexing
         {
           'copyright_ssim' => cocina.access.copyright,
           'use_statement_ssim' => cocina.access.useAndReproductionStatement,
-          # Access statements for keyword search: unstemmed for precision, stemmed for recall
+          # Access-related text for keyword search, from both the access metadata (copyright and use statements)
+          # and the descriptive access (description.access). Unstemmed for precision, stemmed for recall.
           'access_text_unstemmed_im' => access_search_text, # unstemmed for precision (e.g., emails, URLs)
           'access_tenim' => access_search_text, # English-stemmed for recall
           'use_license_machine_ssidv' => license_value(:code),
@@ -152,7 +153,8 @@ module Indexing
         @access_search_text ||= [
           cocina.access.copyright,
           cocina.access.useAndReproductionStatement,
-          cocina.access.try(:embargo)&.useAndReproductionStatement
+          cocina.access.try(:embargo)&.useAndReproductionStatement,
+          *Indexing::Builders::DescriptiveAccessSearchTextBuilder.build(cocina.description)
         ].compact_blank.uniq.presence
       end
 
