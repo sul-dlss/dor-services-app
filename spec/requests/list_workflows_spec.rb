@@ -52,7 +52,9 @@ RSpec.describe 'List workflows' do
   end
 
   context 'when JSON is requested' do
-    let(:json) { { 'druid' => druid, 'workflows' => [{ 'workflowName' => 'assemblyWF', 'druid' => druid, 'processes' => [] }] } }
+    let(:json) do
+      { 'druid' => druid, 'workflows' => [{ 'workflowName' => 'assemblyWF', 'druid' => druid, 'processes' => [] }] }
+    end
 
     before do
       allow(Workflow::Service).to receive(:workflows_json).and_return(json)

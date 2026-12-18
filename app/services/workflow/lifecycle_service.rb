@@ -7,6 +7,10 @@ module Workflow
       new(...).lifecycle_xml
     end
 
+    def self.lifecycle_json(...)
+      new(...).lifecycle_json
+    end
+
     def self.milestone?(druid:, milestone_name:, version: nil)
       new(druid: druid, version: version).milestone?(milestone_name: milestone_name)
     end
@@ -32,13 +36,20 @@ module Workflow
       builder = Nokogiri::XML::Builder.new do |xml|
         xml.lifecycle(objectId: druid) do
           workflow_steps.each do |step|
-            xml.milestone(step.lifecycle,
-                          date: (step.completed_at || step.created_at).to_time.iso8601,
-                          version: step.version)
+            xml.milestone(step.lifecycle, date: milestone_date(step), version: step.version)
           end
         end
       end
       builder.doc
+    end
+
+    # The successor to #lifecycle_xml.
+    # @return [Hash] the druid and its completed milestones, oldest first
+    def lifecycle_json
+      milestones = workflow_steps.order(:created_at, :id).map do |step|
+        { 'milestone' => step.lifecycle, 'at' => milestone_date(step), 'version' => step.version }
+      end
+      { 'druid' => druid, 'milestones' => milestones }
     end
 
     # @param [String] milestone_name the name of the milestone
@@ -57,6 +68,10 @@ module Workflow
     private
 
     attr_reader :druid, :version, :active_only
+
+    def milestone_date(step)
+      (step.completed_at || step.created_at).to_time.iso8601
+    end
 
     def workflow_steps
       steps = WorkflowStep.where(druid:)

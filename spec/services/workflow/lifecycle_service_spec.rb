@@ -35,6 +35,54 @@ RSpec.describe Workflow::LifecycleService do
     end
   end
 
+  describe '#lifecycle_json' do
+    subject(:json) { described_class.lifecycle_json(druid:, version:) }
+
+    let(:version) { nil }
+
+    before do
+      create(:workflow_step,
+             druid:,
+             version: 1,
+             process: 'start-accession',
+             status: 'completed',
+             lifecycle: 'submitted',
+             completed_at: DateTime.parse('2012-01-26T05:06:54+00:00'))
+      create(:workflow_step,
+             druid:,
+             version: 2,
+             process: 'publish',
+             status: 'completed',
+             lifecycle: 'published',
+             completed_at: DateTime.parse('2012-01-27T05:06:54+00:00'))
+      create(:workflow_step, druid:, version: 2, process: 'start-accession', status: 'waiting',
+                             lifecycle: 'submitted')
+    end
+
+    context 'when no version is specified' do
+      it 'returns the completed milestones for every version with integer versions' do
+        expect(json).to eq(
+          'druid' => druid,
+          'milestones' => [
+            { 'milestone' => 'submitted', 'at' => '2012-01-26T05:06:54+00:00', 'version' => 1 },
+            { 'milestone' => 'published', 'at' => '2012-01-27T05:06:54+00:00', 'version' => 2 }
+          ]
+        )
+      end
+    end
+
+    context 'when a version is specified' do
+      let(:version) { 2 }
+
+      it 'returns the completed milestones for that version' do
+        expect(json).to eq(
+          'druid' => druid,
+          'milestones' => [{ 'milestone' => 'published', 'at' => '2012-01-27T05:06:54+00:00', 'version' => 2 }]
+        )
+      end
+    end
+  end
+
   describe '#milestone?' do
     subject(:service) { described_class.new(druid: druid, version:) }
 
