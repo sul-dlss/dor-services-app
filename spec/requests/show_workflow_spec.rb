@@ -58,6 +58,15 @@ RSpec.describe 'Show workflow' do
       expect(Workflow::Service).to have_received(:workflow_json).with(druid:, workflow_name: 'accessionWF')
       expect(Workflow::Service).not_to have_received(:workflow)
     end
+
+    context 'when the Accept header also has other types and a wildcard' do
+      it 'returns the workflow JSON' do
+        get "/v1/objects/#{druid}/workflows/accessionWF",
+            headers: { 'Authorization' => "Bearer #{jwt}", 'Accept' => 'application/json, text/plain, */*' }
+        expect(response.media_type).to eq 'application/json'
+        expect(response.parsed_body).to eq json
+      end
+    end
   end
 
   context 'when the druid is not found' do

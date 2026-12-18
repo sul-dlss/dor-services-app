@@ -71,6 +71,84 @@ RSpec.describe 'List workflows' do
     end
   end
 
+  context 'when JSON is requested alongside other types and a wildcard' do
+    before do
+      allow(Workflow::Service).to receive(:workflows_json).and_return({ 'druid' => druid, 'workflows' => [] })
+    end
+
+    it 'returns the workflows JSON' do
+      get "/v1/objects/#{druid}/workflows",
+          headers: { 'Authorization' => "Bearer #{jwt}", 'Accept' => 'application/json, text/plain, */*' }
+      expect(response.media_type).to eq 'application/json'
+      expect(Workflow::Service).to have_received(:workflows_json).with(druid:)
+    end
+  end
+
+  context 'when JSON is requested with the .json format' do
+    before do
+      allow(Workflow::Service).to receive(:workflows_json).and_return({ 'druid' => druid, 'workflows' => [] })
+    end
+
+    it 'returns the workflows JSON' do
+      get "/v1/objects/#{druid}/workflows.json",
+          headers: { 'Authorization' => "Bearer #{jwt}" }
+      expect(response.media_type).to eq 'application/json'
+      expect(Workflow::Service).to have_received(:workflows_json).with(druid:)
+    end
+  end
+
+  context 'when XML is preferred over JSON' do
+    it 'returns the workflows XML' do
+      get "/v1/objects/#{druid}/workflows",
+          headers: { 'Authorization' => "Bearer #{jwt}", 'Accept' => 'application/json;q=0.5, application/xml' }
+      expect(response.media_type).to eq 'application/xml'
+      expect(Workflow::Service).to have_received(:workflows_xml).with(druid:)
+    end
+  end
+
+  context 'when JSON is excluded with a quality of zero' do
+    it 'returns the workflows XML' do
+      get "/v1/objects/#{druid}/workflows",
+          headers: { 'Authorization' => "Bearer #{jwt}", 'Accept' => 'application/json;q=0, */*' }
+      expect(response.media_type).to eq 'application/xml'
+      expect(Workflow::Service).to have_received(:workflows_xml).with(druid:)
+    end
+  end
+
+  context 'when the Accept header has surrounding whitespace' do
+    before do
+      allow(Workflow::Service).to receive(:workflows_json).and_return({ 'druid' => druid, 'workflows' => [] })
+    end
+
+    it 'returns the workflows JSON' do
+      get "/v1/objects/#{druid}/workflows",
+          headers: { 'Authorization' => "Bearer #{jwt}", 'Accept' => '  application/json ' }
+      expect(response.media_type).to eq 'application/json'
+    end
+  end
+
+  context 'when the Accept header has malformed media ranges' do
+    before do
+      allow(Workflow::Service).to receive(:workflows_json).and_return({ 'druid' => druid, 'workflows' => [] })
+    end
+
+    it 'ignores them and returns the workflows JSON' do
+      get "/v1/objects/#{druid}/workflows",
+          headers: { 'Authorization' => "Bearer #{jwt}", 'Accept' => 'application/json, garbage, ;q=0, */*' }
+      expect(response).to be_successful
+      expect(response.media_type).to eq 'application/json'
+    end
+  end
+
+  context 'when an unknown format is requested' do
+    it 'returns the workflows XML' do
+      get "/v1/objects/#{druid}/workflows.garbage",
+          headers: { 'Authorization' => "Bearer #{jwt}" }
+      expect(response).to be_successful
+      expect(response.media_type).to eq 'application/xml'
+    end
+  end
+
   context 'when JSON is requested and the druid is not found' do
     before do
       allow(Workflow::Service).to receive(:workflows_json)

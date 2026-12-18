@@ -2,13 +2,11 @@
 
 # Controller for workflow lifecycles
 class WorkflowLifecyclesController < WorkflowApplicationController
-  # XML is the default (any Accept other than application/json) until all consumers request JSON.
-  # format.any must come first so that */* also gets XML; it needs an explicit content type,
-  # otherwise the response is labeled with the negotiated */*.
   def index
-    respond_to do |format|
-      format.any { render xml: Workflow::LifecycleService.lifecycle_xml(**lifecycle_params), content_type: 'application/xml' }
-      format.json { render json: Workflow::LifecycleService.lifecycle_json(**lifecycle_params) }
+    if json_requested?
+      render json: Workflow::LifecycleService.lifecycle_json(**lifecycle_params)
+    else
+      render xml: Workflow::LifecycleService.lifecycle_xml(**lifecycle_params)
     end
   end
 

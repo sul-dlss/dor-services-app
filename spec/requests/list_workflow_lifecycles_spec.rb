@@ -64,6 +64,15 @@ RSpec.describe 'List workflow lifecycles' do
       expect(Workflow::LifecycleService).to have_received(:lifecycle_json).with(druid:, version: 2)
       expect(Workflow::LifecycleService).not_to have_received(:lifecycle_xml)
     end
+
+    context 'when the Accept header also has other types and a wildcard' do
+      it 'returns the lifecycle JSON' do
+        get "/v1/objects/#{druid}/lifecycles",
+            headers: { 'Authorization' => "Bearer #{jwt}", 'Accept' => 'application/json, text/plain, */*' }
+        expect(response.media_type).to eq 'application/json'
+        expect(response.parsed_body).to eq json
+      end
+    end
   end
 
   context 'when params are provided' do
