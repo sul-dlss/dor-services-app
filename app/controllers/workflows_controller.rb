@@ -8,19 +8,21 @@ class WorkflowsController < WorkflowApplicationController
     json_api_error(status: :bad_request, message: e.message)
   end
 
+  # XML is the default (any Accept other than application/json) until all consumers request JSON.
+  # format.any must come first so that */* also gets XML; it needs an explicit content type,
+  # otherwise the response is labeled with the negotiated */*.
   def index
-    if json_requested?
-      render json: Workflow::Service.workflows_json(druid:)
-    else
-      render xml: Workflow::Service.workflows_xml(druid:)
+    respond_to do |format|
+      format.any { render xml: Workflow::Service.workflows_xml(druid:), content_type: 'application/xml' }
+      format.json { render json: Workflow::Service.workflows_json(druid:) }
     end
   end
 
+  # XML is the default; see #index.
   def show
-    if json_requested?
-      render json: Workflow::Service.workflow_json(druid:, workflow_name:)
-    else
-      render xml: Workflow::Service.workflow(druid:, workflow_name:).xml
+    respond_to do |format|
+      format.any { render xml: Workflow::Service.workflow(druid:, workflow_name:).xml, content_type: 'application/xml' }
+      format.json { render json: Workflow::Service.workflow_json(druid:, workflow_name:) }
     end
   end
 

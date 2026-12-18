@@ -46,7 +46,7 @@ module Workflow
     # The successor to #lifecycle_xml.
     # @return [Hash] the druid and its completed milestones, oldest first
     def lifecycle_json
-      milestones = workflow_steps.order(:created_at, :id).map do |step|
+      milestones = workflow_steps.order(:id).map do |step|
         { 'milestone' => step.lifecycle, 'at' => milestone_date(step), 'version' => step.version }
       end
       { 'druid' => druid, 'milestones' => milestones }

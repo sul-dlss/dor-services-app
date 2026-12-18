@@ -1869,9 +1869,7 @@ paths:
       tags:
         - workflows
       summary: List the lifecycles for this object
-      description: >-
-        Returns XML unless the request has an Accept header that ranks application/json above XML
-        (e.g., "application/json" or "application/json, text/plain, */*").
+      description: Returns XML unless the request has an Accept header of application/json.
       operationId: "workflow_lifecycles_index"
       responses:
         "200":
@@ -1913,9 +1911,7 @@ paths:
       tags:
         - workflows
       summary: List the workflows for this object
-      description: >-
-        Returns XML unless the request has an Accept header that ranks application/json above XML
-        (e.g., "application/json" or "application/json, text/plain, */*").
+      description: Returns XML unless the request has an Accept header of application/json.
       operationId: "workflows_index"
       responses:
         "200":
@@ -1940,8 +1936,7 @@ paths:
         - workflows
       summary: Get the status for a workflow for this object.
       description: >-
-        Returns XML unless the request has an Accept header that ranks application/json above XML
-        (e.g., "application/json" or "application/json, text/plain, */*").
+        Returns XML unless the request has an Accept header of application/json.
         If the object does not have the workflow, the workflow has no processes.
       operationId: "workflow_show"
       responses:
