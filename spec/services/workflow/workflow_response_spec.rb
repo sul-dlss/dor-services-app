@@ -254,4 +254,48 @@ RSpec.describe Workflow::WorkflowResponse do
       end
     end
   end
+
+  describe '#to_h' do
+    subject(:hash) { workflow_response.to_h }
+
+    let(:steps) do
+      [
+        build(:workflow_step, :completed, druid:, workflow: workflow_name, process: 'start-assembly', version: 1),
+        build(:workflow_step, druid:, workflow: workflow_name, process: 'jp2-create', version: 2,
+                              updated_at: Time.zone.now)
+      ]
+    end
+
+    it 'returns the workflow name, druid, and every process for every version, in order' do
+      expect(hash).to match(
+        'workflowName' => 'assemblyWF',
+        'druid' => 'druid:mw971zk1113',
+        'processes' => [
+          a_hash_including('name' => 'start-assembly', 'version' => 1, 'status' => 'completed'),
+          a_hash_including('name' => 'jp2-create', 'version' => 2, 'status' => 'waiting')
+        ]
+      )
+    end
+
+    context 'when there are no steps' do
+      let(:steps) { [] }
+
+      it 'returns an empty list of processes' do
+        expect(hash).to eq('workflowName' => 'assemblyWF', 'druid' => 'druid:mw971zk1113', 'processes' => [])
+      end
+    end
+  end
+
+  describe '#as_json' do
+    let(:steps) { [build(:workflow_step, :completed, druid:, workflow: workflow_name, process: 'start-assembly')] }
+
+    it 'is the same as #to_h' do
+      expect(workflow_response.as_json).to eq workflow_response.to_h
+    end
+
+    it 'serializes to a JSON object' do
+      expect(JSON.parse(workflow_response.to_json)).to include('workflowName' => 'assemblyWF',
+                                                               'druid' => 'druid:mw971zk1113')
+    end
+  end
 end

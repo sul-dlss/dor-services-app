@@ -33,6 +33,25 @@ module Workflow
       step.active_version
     end
 
+    # JSON representation of the process; the successor to the process element in the workflow XML.
+    # datetime matches the XML (completed_at for completed steps), so it can differ from #datetime.
+    def as_json(*)
+      {
+        'name' => name,
+        'version' => step.version,
+        'status' => status,
+        'laneId' => lane_id,
+        'elapsed' => elapsed&.to_f,
+        'attempts' => attempts,
+        'datetime' => step.workflow_step_datetime,
+        'lifecycle' => lifecycle,
+        'note' => note,
+        'activeVersion' => active_version?,
+        'context' => context,
+        'errorMessage' => error_message
+      }
+    end
+
     private
 
     attr_reader :step

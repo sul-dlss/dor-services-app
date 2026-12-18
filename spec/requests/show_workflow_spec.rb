@@ -24,8 +24,39 @@ RSpec.describe 'Show workflow' do
       get "/v1/objects/#{druid}/workflows/accessionWF",
           headers: { 'Authorization' => "Bearer #{jwt}" }
       expect(response).to be_successful
+      expect(response.media_type).to eq 'application/xml'
       expect(Nokogiri::XML(response.parsed_body).to_s).to match(ng_xml.to_s)
       expect(Workflow::Service).to have_received(:workflow).with(druid:, workflow_name: 'accessionWF')
+    end
+  end
+
+  context 'when any format is accepted' do
+    it 'returns the workflow XML' do
+      get "/v1/objects/#{druid}/workflows/accessionWF",
+          headers: { 'Authorization' => "Bearer #{jwt}", 'Accept' => '*/*' }
+      expect(response).to be_successful
+      expect(response.media_type).to eq 'application/xml'
+    end
+  end
+
+  context 'when JSON is requested' do
+    let(:json) do
+      { 'workflowName' => 'accessionWF', 'druid' => druid,
+        'processes' => [{ 'name' => 'start-accession', 'status' => 'completed' }] }
+    end
+
+    before do
+      allow(Workflow::Service).to receive(:workflow_json).and_return(json)
+    end
+
+    it 'returns the workflow JSON' do
+      get "/v1/objects/#{druid}/workflows/accessionWF",
+          headers: { 'Authorization' => "Bearer #{jwt}", 'Accept' => 'application/json' }
+      expect(response).to be_successful
+      expect(response.media_type).to eq 'application/json'
+      expect(response.parsed_body).to eq json
+      expect(Workflow::Service).to have_received(:workflow_json).with(druid:, workflow_name: 'accessionWF')
+      expect(Workflow::Service).not_to have_received(:workflow)
     end
   end
 
