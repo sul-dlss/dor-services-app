@@ -240,7 +240,7 @@ These data are not persisted in Cocina, and are not preserved or available outsi
 
 To use, pass in a "context" parameter as JSON in the body of the request when creating a workflow. The json can contain any number of key/value pairs of context.
 
-This context will then be returned as JSON in each `process` block of the XML response containing workflow data for use in processing.
+This context will then be returned in each process of the responses containing workflow data for use in processing: as a JSON object in the `context` of each process when the request has an `Accept: application/json` header, or as a JSON string in the `context` attribute of each `process` element of the XML response (the default).
 
 This can be used if a user selects an option in Pre-assembly or Argo that needs to be passed through the accessioning pipeline, such as if OCR or captioning is required.  The value is set when creating the workflow, and then available to each robot which needs it.
 

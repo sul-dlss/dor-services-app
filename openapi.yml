@@ -1869,11 +1869,15 @@ paths:
       tags:
         - workflows
       summary: List the lifecycles for this object
+      description: Returns XML unless the request has an Accept header of application/json.
       operationId: "workflow_lifecycles_index"
       responses:
         "200":
           description: OK
           content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Lifecycle"
             application/xml:
               schema:
                 type: string
@@ -1907,11 +1911,15 @@ paths:
       tags:
         - workflows
       summary: List the workflows for this object
+      description: Returns XML unless the request has an Accept header of application/json.
       operationId: "workflows_index"
       responses:
         "200":
           description: OK
           content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Workflows"
             application/xml:
               schema:
                 type: string
@@ -1927,11 +1935,17 @@ paths:
       tags:
         - workflows
       summary: Get the status for a workflow for this object.
+      description: >-
+        Returns XML unless the request has an Accept header of application/json.
+        If the object does not have the workflow, the workflow has no processes.
       operationId: "workflow_show"
       responses:
         "200":
           description: OK
           content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Workflow"
             application/xml:
               schema:
                 type: string
@@ -2336,6 +2350,117 @@ components:
         - skipped
         - started
         - retrying
+    Workflows:
+      type: object
+      required:
+        - druid
+        - workflows
+      properties:
+        druid:
+          $ref: "https://raw.githubusercontent.com/sul-dlss/cocina-models/refs/heads/main/schema.json#/$defs/Druid"
+        workflows:
+          type: array
+          items:
+            $ref: "#/components/schemas/Workflow"
+    Workflow:
+      type: object
+      required:
+        - workflowName
+        - druid
+        - processes
+      properties:
+        workflowName:
+          type: string
+          example: accessionWF
+        druid:
+          $ref: "https://raw.githubusercontent.com/sul-dlss/cocina-models/refs/heads/main/schema.json#/$defs/Druid"
+        processes:
+          description: every process for every version of the workflow, oldest first
+          type: array
+          items:
+            $ref: "#/components/schemas/WorkflowProcess"
+    WorkflowProcess:
+      type: object
+      required:
+        - name
+        - version
+        - status
+        - laneId
+        - attempts
+        - datetime
+        - activeVersion
+      properties:
+        name:
+          type: string
+          example: start-accession
+        version:
+          type: integer
+          description: the version of the object the process is for
+        status:
+          $ref: "#/components/schemas/WorkflowProcessStatus"
+        laneId:
+          $ref: "#/components/schemas/LaneId"
+        elapsed:
+          type:
+            - number
+            - "null"
+          description: seconds the process took to run
+          example: 0.509
+        attempts:
+          type: integer
+        datetime:
+          type: string
+          format: date-time
+          description: when the process completed, or when it was last updated if it is not completed
+        lifecycle:
+          type:
+            - string
+            - "null"
+          example: submitted
+        note:
+          type:
+            - string
+            - "null"
+        activeVersion:
+          type: boolean
+          description: whether the process is for the current version of the object
+        context:
+          type:
+            - object
+            - "null"
+          description: the workflow variables set for this version of the object
+          example: { requireOCR: true }
+        errorMessage:
+          type:
+            - string
+            - "null"
+    Lifecycle:
+      type: object
+      required:
+        - druid
+        - milestones
+      properties:
+        druid:
+          $ref: "https://raw.githubusercontent.com/sul-dlss/cocina-models/refs/heads/main/schema.json#/$defs/Druid"
+        milestones:
+          description: completed milestones, oldest first
+          type: array
+          items:
+            type: object
+            required:
+              - milestone
+              - at
+              - version
+            properties:
+              milestone:
+                type: string
+                example: published
+              at:
+                type: string
+                format: date-time
+                description: when the milestone was reached
+              version:
+                type: integer
   securitySchemes:
     bearerAuth:
       type: http
